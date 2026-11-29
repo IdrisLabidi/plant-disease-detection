@@ -1,18 +1,24 @@
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View, Image } from 'react-native';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { faEye, faEyeSlash } from '@fortawesome/free-regular-svg-icons';
 
 import { ApiError } from '@/api/client';
 import { useAuth } from '@/auth/AuthProvider';
 import { SocialButtons } from '@/auth/SocialButtons';
+import { ThemedText, useAuthStyles, useTheme } from '@/theme';
 
 export default function LoginScreen() {
   const { login } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const styles = useAuthStyles();
+  const { colors, mode } = useTheme();
 
   const submit = async () => {
     setLoading(true);
@@ -30,30 +36,51 @@ export default function LoginScreen() {
   return (
     <View style={styles.page}>
       <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.title}>
+         <Image source={mode === 'dark' ? require('../../assets/florascan-logo-dark.png') : require('../../assets/florascan-logo.png')} 
+            resizeMode='contain' 
+            style={{ height: 100, width:320, marginBottom: 20 }}
+          />
+        <ThemedText accessibilityRole="header" style={styles.title}>
           Sign in
-        </Text>
+        </ThemedText>
         <TextInput
           accessibilityLabel="Email"
           autoCapitalize="none"
           keyboardType="email-address"
           onChangeText={setEmail}
           placeholder="Email"
+          placeholderTextColor={colors.mutedText}
           style={styles.input}
           value={email}
         />
-        <TextInput
-          accessibilityLabel="Password"
-          onChangeText={setPassword}
-          placeholder="Password"
-          secureTextEntry
-          style={styles.input}
-          value={password}
-        />
+        <View>
+          <TextInput
+            accessibilityLabel="Password"
+            onChangeText={setPassword}
+            placeholder="Password"
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry={!showPassword}
+            style={styles.input}
+            value={password}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setShowPassword(!showPassword)}
+            style={{ position: 'absolute', right: 16, top: 12 }}
+          >
+            <FontAwesomeIcon
+              icon={showPassword ? faEyeSlash : faEye}
+              size={20}
+              color={colors.mutedText}
+            />
+          </Pressable>
+
+        </View>
+        
         {error ? (
-          <Text accessibilityLiveRegion="polite" style={styles.error}>
+          <ThemedText accessibilityLiveRegion="polite" style={styles.error}>
             {error}
-          </Text>
+          </ThemedText>
         ) : null}
         <Pressable
           accessibilityRole="button"
@@ -62,9 +89,9 @@ export default function LoginScreen() {
           style={styles.button}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>Sign in</Text>
+            <ThemedText style={styles.buttonText}>Sign in</ThemedText>
           )}
         </Pressable>
         <Link href="/(auth)/forgot-password" style={styles.link}>
@@ -78,26 +105,3 @@ export default function LoginScreen() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 420, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#64748b',
-    borderRadius: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
-  button: {
-    backgroundColor: '#166534',
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { color: '#fff', fontWeight: '700' },
-  link: { minHeight: 44, textAlign: 'center', paddingVertical: 12, color: '#1d4ed8' },
-  error: { color: '#b91c1c' },
-});

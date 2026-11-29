@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { ThemedText, useAuthStyles, useTheme } from '@/theme';
 
 export default function ResetPasswordScreen() {
   const { token } = useLocalSearchParams<{ token: string }>();
@@ -11,6 +12,8 @@ export default function ResetPasswordScreen() {
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const styles = useAuthStyles();
+  const { colors } = useTheme();
 
   const submit = async () => {
     setLoading(true);
@@ -37,18 +40,19 @@ export default function ResetPasswordScreen() {
   return (
     <View style={styles.page}>
       <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <ThemedText accessibilityRole="header" style={styles.title}>
           Choose a new password
-        </Text>
+        </ThemedText>
         <TextInput
           accessibilityLabel="New password"
           onChangeText={setPassword}
           placeholder="New password"
+          placeholderTextColor={colors.mutedText}
           secureTextEntry
           style={styles.input}
           value={password}
         />
-        {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
+        {message ? <ThemedText accessibilityLiveRegion="polite">{message}</ThemedText> : null}
         <Pressable
           accessibilityRole="button"
           disabled={loading}
@@ -56,9 +60,9 @@ export default function ResetPasswordScreen() {
           style={styles.button}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>Reset password</Text>
+            <ThemedText style={styles.buttonText}>Reset password</ThemedText>
           )}
         </Pressable>
       </View>
@@ -66,23 +70,3 @@ export default function ResetPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 420, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#64748b',
-    borderRadius: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
-  button: {
-    backgroundColor: '#166534',
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { color: '#fff', fontWeight: '700' },
-});

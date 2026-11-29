@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState, useEffect, useMemo } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { getAdvice } from '@/content/advice';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
 import type { ScanResult } from '@/inference/types';
+import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const deviceResultSchema = z.object({
   source: z.literal('device'),
@@ -28,6 +29,35 @@ export default function ScanResultScreen() {
     id: string;
     result: z.infer<typeof historyItemSchema>;
   } | null>(null);
+  const styles = useThemeStyles((theme) => StyleSheet.create({
+    page: { alignItems: 'center', padding: theme.spacing.lg, backgroundColor: theme.colors.background },
+    card: { width: '100%', maxWidth: theme.layout.contentMaxWidth, gap: theme.spacing.md },
+    title: { fontSize: theme.typography.display, fontWeight: '700' },
+    imageWrap: {
+      width: '100%',
+      height: 280,
+      borderRadius: theme.radius.md,
+      overflow: 'hidden',
+      backgroundColor: theme.colors.imagePlaceholder,
+      position: 'relative',
+    },
+    image: { width: '100%', height: '100%', resizeMode: 'cover' },
+    maskOverlay: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', resizeMode: 'cover', opacity: 0.45 },
+    unsure: { backgroundColor: theme.colors.warningSoft, borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: theme.spacing.xs },
+    unsureTitle: { fontWeight: '700', color: theme.colors.warning },
+    prediction: { gap: theme.spacing.xs },
+    predictionLabel: { flexDirection: 'row', justifyContent: 'space-between', gap: theme.spacing.sm },
+    predictionName: { flex: 1, fontWeight: '700' },
+    bar: { height: 10, borderRadius: theme.radius.sm, backgroundColor: theme.colors.imagePlaceholder, overflow: 'hidden' },
+    barFill: { height: '100%', backgroundColor: theme.colors.primary },
+    advice: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: theme.spacing.xs },
+    adviceTitle: { fontSize: theme.typography.heading, fontWeight: '700' },
+    meta: { color: theme.colors.mutedText },
+    disclaimer: { fontWeight: '700', color: theme.colors.danger },
+    button: { minHeight: 48, borderRadius: theme.radius.sm, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' },
+    primary: { minHeight: 48, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' },
+    primaryText: { color: theme.colors.onPrimary, fontWeight: '700' },
+  }));
   const serverResult = serverResultState?.id === params.id ? serverResultState.result : null;
   const localResult = useMemo(() => {
     if (!params.id?.startsWith('local-') || !params.result) return null;
@@ -186,53 +216,3 @@ export default function ScanResultScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { alignItems: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 520, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700' },
-  imageWrap: {
-    width: '100%',
-    height: 280,
-    borderRadius: 12,
-    overflow: 'hidden',
-    backgroundColor: '#e2e8f0',
-    position: 'relative',
-  },
-  image: { width: '100%', height: '100%', resizeMode: 'cover' },
-  maskOverlay: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-    opacity: 0.45,
-  },
-  unsure: { backgroundColor: '#fef3c7', borderRadius: 8, padding: 12, gap: 4 },
-  unsureTitle: { fontWeight: '700', color: '#92400e' },
-  prediction: { gap: 6 },
-  predictionLabel: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
-  predictionName: { flex: 1, fontWeight: '700' },
-  bar: { height: 10, borderRadius: 5, backgroundColor: '#e2e8f0', overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: '#166534' },
-  advice: { backgroundColor: '#f8fafc', borderRadius: 8, padding: 12, gap: 6 },
-  adviceTitle: { fontSize: 18, fontWeight: '700' },
-  meta: { color: '#475569' },
-  disclaimer: { fontWeight: '700', color: '#7f1d1d' },
-  button: {
-    minHeight: 48,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#64748b',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primary: {
-    minHeight: 48,
-    borderRadius: 8,
-    backgroundColor: '#166534',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryText: { color: '#fff', fontWeight: '700' },
-});
