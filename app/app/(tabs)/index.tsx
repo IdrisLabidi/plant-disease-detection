@@ -23,6 +23,7 @@ export default function ScanScreen() {
 
   const chooseMode = (next: ScanMode) => {
     setMode(next);
+    if (next === 'device') setModel('mobilenet');
   };
 
   const prepareImage = async (uri: string, width: number, height: number) => {

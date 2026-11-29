@@ -1,18 +1,64 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useState, useEffect } from 'react';
+import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { z } from 'zod';
 
 import { getAdvice } from '@/content/advice';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
+import type { ScanResult } from '@/inference/types';
+
+const deviceResultSchema = z.object({
+  source: z.literal('device'),
+  modelName: z.enum(['resnet50', 'mobilenet']),
+  modelVersion: z.string(),
+  top3: z.array(z.object({ className: z.string(), probability: z.number() })),
+  unsure: z.boolean(),
+  lesionAreaFrac: z.number().nullable(),
+  maskUri: z.string().nullable(),
+  latencyMs: z.number(),
+});
 
 export default function ScanResultScreen() {
   const router = useRouter();
   const { api } = useAuth();
-  const params = useLocalSearchParams<{ id: string }>();
+  const params = useLocalSearchParams<{ id: string; result?: string; imageUri?: string }>();
   const [showMask, setShowMask] = useState(true);
-  const [result, setResult] = useState<z.infer<typeof historyItemSchema> | null>(null);
+  const [serverResultState, setServerResultState] = useState<{
+    id: string;
+    result: z.infer<typeof historyItemSchema>;
+  } | null>(null);
+  const serverResult = serverResultState?.id === params.id ? serverResultState.result : null;
+  const localResult = useMemo(() => {
+    if (!params.id?.startsWith('local-') || !params.result) return null;
+    try {
+      const scan: ScanResult = deviceResultSchema.parse(JSON.parse(params.result));
+      return historyItemSchema.parse({
+        id: params.id,
+        client_id: null,
+        created_at: new Date().toISOString(),
+        source: scan.source,
+        model_name: scan.modelName,
+        model_version: scan.modelVersion,
+        top_class: scan.top3[0]?.className ?? 'Unknown',
+        confidence: scan.top3[0]?.probability ?? 0,
+        top3: scan.top3.map(({ className, probability }) => ({
+          class_name: className,
+          probability,
+        })),
+        unsure: scan.unsure,
+        lesion_area_frac: scan.lesionAreaFrac,
+        mask_url: scan.maskUri,
+        image_url: params.imageUri ?? null,
+        latency_ms: scan.latencyMs,
+        notes: null,
+      });
+    } catch (error) {
+      console.error('Failed to read on-device scan result:', error);
+      return null;
+    }
+  }, [params.id, params.result, params.imageUri]);
+  const result = localResult ?? serverResult;
   
   const load = useCallback(
     async (id: string) => {
@@ -23,13 +69,13 @@ export default function ScanResultScreen() {
   ); 
 
   useEffect(() => {
+    if (!params.id || params.id.startsWith('local-')) return;
     if (params.id) {
       void load(params.id).then((response) => {
         const result = historyItemSchema.parse(response);
-        setResult(result);
+        setServerResultState({ id: params.id, result });
       }).catch((error) => {
         console.error('Failed to load scan result:', error);
-        setResult(null);
       });
     }
   }, [params.id, load]);

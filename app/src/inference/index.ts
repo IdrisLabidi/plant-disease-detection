@@ -1,6 +1,17 @@
 import type { Inferencer } from './types';
 import { ServerInferencer } from './server';
-import { DeviceInferencer } from './device';
+import { createDeviceInferencer } from './device';
+
+let cachedDeviceInferencer: Inferencer | null = null;
+let deviceInferencerCreated = false;
+
+function getDeviceInferencer(): Inferencer | null {
+  if (!deviceInferencerCreated) {
+    cachedDeviceInferencer = createDeviceInferencer();
+    deviceInferencerCreated = true;
+  }
+  return cachedDeviceInferencer;
+}
 
 export function getInferencers(api: import('@/api/client').ApiClient): {
   server: Inferencer;
@@ -8,7 +19,7 @@ export function getInferencers(api: import('@/api/client').ApiClient): {
 } {
   return {
     server: new ServerInferencer(api),
-    device: DeviceInferencer,
+    device: getDeviceInferencer(),
   };
 }
 

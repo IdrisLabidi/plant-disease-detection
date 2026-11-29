@@ -1,1 +1,1 @@
-export { DeviceInferencer } from './device.web';
+export { DeviceInferencer, createDeviceInferencer } from './device.web';
