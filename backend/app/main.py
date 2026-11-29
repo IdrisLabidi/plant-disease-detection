@@ -25,6 +25,12 @@ async def lifespan(_: FastAPI):
 
 settings = get_settings()
 cors_origins = list(settings.cors_origins)
+if "*" in cors_origins:
+    raise ValueError("CORS_ORIGINS must list explicit origins when credentialed cookies are enabled")
+if settings.frontend_url:
+    frontend_origin = settings.frontend_url.rstrip("/")
+    if frontend_origin not in cors_origins:
+        cors_origins.append(frontend_origin)
 if settings.env != "production":
     for origin in (
         "http://localhost:8081",

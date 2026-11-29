@@ -73,6 +73,14 @@ class GoogleLoginRequest(BaseModel):
     nonce: str | None = None
 
 
+class GoogleCodeExchangeRequest(BaseModel):
+    code: str = Field(min_length=10)
+    code_verifier: str = Field(min_length=43, max_length=128)
+    redirect_uri: str = Field(min_length=1)
+    client_id: str = Field(min_length=1)
+    nonce: str = Field(min_length=1)
+
+
 class FacebookLoginRequest(BaseModel):
     access_token: str = Field(min_length=20)
 

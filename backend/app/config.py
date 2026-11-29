@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     models_dir: str = "models"
     storage_dir: str = "storage"
     google_client_ids: Annotated[list[str], NoDecode] = []
+    google_client_secret: SecretStr | None = None
     facebook_app_id: str = ""
     facebook_app_secret: SecretStr | None = None
     facebook_graph_version: str = "v22.0"

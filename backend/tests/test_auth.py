@@ -1,8 +1,14 @@
 import re
+from http.cookies import SimpleCookie
+import json
 
+from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 
+from app.db import SessionLocal
 from app.main import app
+from app.routers.auth import logout, refresh, register
+from app.schemas import RegisterRequest
 
 
 def test_register_login_and_generic_login_error():
@@ -53,3 +59,57 @@ def test_email_verification_token_is_single_use(capsys):
         token = re.search(r"Use this token: ([A-Za-z0-9_-]+)", capsys.readouterr().out).group(1)
         assert client.post("/auth/email/verify", json={"token": token}).status_code == 200
         assert client.post("/auth/email/verify", json={"token": token}).status_code == 400
+
+
+def test_web_refresh_cookie_rotation_logout_and_origin_check():
+    def request(headers: dict[str, str]) -> Request:
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": "/auth/refresh",
+            "raw_path": b"/auth/refresh",
+            "query_string": b"",
+            "headers": [(key.lower().encode(), value.encode()) for key, value in headers.items()],
+            "server": ("testserver", 80),
+            "client": ("testclient", 1234),
+            "root_path": "",
+        }
+        return Request(scope)
+
+    headers = {"Origin": "http://localhost:8081", "X-Client-Platform": "web"}
+    with SessionLocal() as db:
+        registered = register(
+            RegisterRequest(email="web-cookie@example.com", password="StrongPassword!42"),
+            request(headers),
+            db,
+        )
+        assert registered.status_code == 201
+        assert "refresh_token" not in json.loads(registered.body)
+        cookie = SimpleCookie()
+        cookie.load(registered.headers["set-cookie"])
+        original = cookie["florascan_refresh"].value
+        assert cookie["florascan_refresh"]["httponly"]
+
+        rotated = refresh(request({**headers, "Cookie": f"florascan_refresh={original}"}), None, db)
+        assert "refresh_token" not in json.loads(rotated.body)
+        replacement_cookie = SimpleCookie()
+        replacement_cookie.load(rotated.headers["set-cookie"])
+        replacement = replacement_cookie["florascan_refresh"].value
+        assert replacement != original
+
+        try:
+            refresh(
+                request({"Origin": "https://attacker.example", "X-Client-Platform": "web"}),
+                None,
+                db,
+            )
+            raise AssertionError("Unexpected origin was accepted")
+        except HTTPException as error:
+            assert error.status_code == 403
+
+        logged_out = logout(request({**headers, "Cookie": f"florascan_refresh={replacement}"}), None, db)
+        assert logged_out.status_code == 204
+        assert "Max-Age=0" in logged_out.headers["set-cookie"]

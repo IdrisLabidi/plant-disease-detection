@@ -41,7 +41,8 @@ export default function ScanScreen() {
     try {
       const preparedUri = await prepareImage(uri, width, height);
       const inferencer = getConfiguredInferencer(api, mode);
-      const result = await (await inferencer).predict(preparedUri, { model, segment });
+      const activeInferencer = await inferencer;
+      const result = await activeInferencer.predict(preparedUri, { model, segment });
       router.push({
         pathname: '/scan/[id]',
         params: {

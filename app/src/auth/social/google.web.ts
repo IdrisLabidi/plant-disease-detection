@@ -1,47 +1,62 @@
 import * as AuthSession from 'expo-auth-session';
 import * as Crypto from 'expo-crypto';
 import * as WebBrowser from 'expo-web-browser';
-import { Platform } from 'react-native';
-
+import { z } from 'zod';
+import { loadConfig } from '@/config';
 import type { SocialCredentials, SocialProvider } from './types';
 import { SocialLoginCancelledError } from './types';
 
+const discovery: AuthSession.DiscoveryDocument = {
+  authorizationEndpoint: 'https://accounts.google.com/o/oauth2/v2/auth',
+};
+
+WebBrowser.maybeCompleteAuthSession();
+
 export class GoogleProvider implements SocialProvider {
   async signIn(): Promise<SocialCredentials> {
-    const clientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+    const config = loadConfig();
+    const clientId = config.googleWebClientId;
     if (!clientId) throw new Error('Google sign-in is not configured');
-    const nonce = await Crypto.digestStringAsync(
-      Crypto.CryptoDigestAlgorithm.SHA256,
-      `${Date.now()}-${Math.random()}`,
-    );
-    const redirectUri =
-      Platform.OS === 'web' && typeof window !== 'undefined'
-        ? new URL('/oauth/callback', window.location.origin).toString()
-        : AuthSession.makeRedirectUri({ path: 'oauth/callback' });
-    const params = new URLSearchParams({
-      client_id: String(clientId),
-      redirect_uri: redirectUri,
-      response_type: 'id_token',
-      response_mode: 'fragment',
-      scope: 'openid email profile',
-      nonce,
-      state: nonce,
-    });
-    const result = await WebBrowser.openAuthSessionAsync(
-      `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`,
+    const nonce = await Crypto.randomUUID();
+    const redirectUri = AuthSession.makeRedirectUri({ path: 'oauth/callback' });
+    const request = new AuthSession.AuthRequest({
+      clientId,
       redirectUri,
-    );
+      scopes: ['openid', 'email', 'profile'],
+      responseType: AuthSession.ResponseType.Code,
+      usePKCE: true,
+      extraParams: { nonce },
+    });
+    const result = await request.promptAsync(discovery);
     if (result.type !== 'success') throw new SocialLoginCancelledError();
-    const callback = new URL(result.url);
-    const values = new URLSearchParams(
-      callback.hash.startsWith('#') ? callback.hash.slice(1) : callback.search.slice(1),
-    );
-    if (values.get('state') !== nonce) {
-      throw new Error('Google OAuth state did not match');
+    if (!result.params.code || !request.codeVerifier) throw new Error('Google did not return an authorization code');
+    if (result.params.state !== request.state) throw new Error('Google OAuth state did not match');
+
+    const exchangeResponse = await fetch(`${config.apiUrl}/auth/oauth/google/exchange`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Client-Platform': 'web',
+      },
+      body: JSON.stringify({
+        code: result.params.code,
+        code_verifier: request.codeVerifier,
+        redirect_uri: redirectUri,
+        client_id: clientId,
+        nonce,
+      }),
+    });
+    if (!exchangeResponse.ok) {
+      const contentType = exchangeResponse.headers.get('content-type') ?? '';
+      if (contentType.includes('application/json')) {
+        const errorBody: unknown = await exchangeResponse.json();
+        const parsedError = z.object({ detail: z.string() }).safeParse(errorBody);
+        if (parsedError.success) throw new Error(parsedError.data.detail);
+      }
+      throw new Error('Google authorization code could not be exchanged by the server');
     }
-    const idToken = values.get('id_token');
-    if (!idToken) throw new Error('Google did not return an ID token');
+    const responseBody: unknown = await exchangeResponse.json();
+    const { id_token: idToken } = z.object({ id_token: z.string().min(1) }).parse(responseBody);
     return { provider: 'google', idToken, nonce };
   }
 }
-

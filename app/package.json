@@ -6,6 +6,7 @@
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-native-fontawesome": "^1.0.0",
+    "@react-native-google-signin/google-signin": "^17.0.0",
     "@tanstack/react-query": "^5.108.2",
     "@testing-library/react-native": "^14.1.0",
     "eslint": "^9.39.5",
@@ -37,6 +38,7 @@
     "react-native": "0.88.1",
     "react-native-blob-util": "^1.2.0",
     "react-native-executorch": "^0.11.1",
+    "react-native-fbsdk-next": "^13.4.3",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-svg": "15.16.0",
     "react-native-web": "^0.21.4",
@@ -45,8 +47,10 @@
   },
   "devDependencies": {
     "@react-native-community/cli": "latest",
+    "@react-native/jest-preset": "^0.88.1",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "jest": "^30.5.2",
     "patch-package": "^8.0.1",
     "typescript": "~6.0.3"
   },

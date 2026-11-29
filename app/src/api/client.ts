@@ -19,6 +19,7 @@ type ApiClientOptions = {
   getRefreshToken: () => Promise<string | null>;
   setRefreshToken: (token: string) => Promise<void>;
   clearSession: () => Promise<void>;
+  refreshTokenMode?: 'body' | 'cookie';
 };
 
 export class ApiClient {
@@ -39,11 +40,16 @@ export class ApiClient {
 
   private async runRefresh(): Promise<TokenResponse> {
     const refreshToken = await this.options.getRefreshToken();
-    if (!refreshToken) throw new ApiError(401, 'Session expired');
+    const mode = this.options.refreshTokenMode ?? 'body';
+    if (mode === 'body' && !refreshToken) throw new ApiError(401, 'Session expired');
+    const headers = new Headers({ Accept: 'application/json' });
+    if (mode === 'cookie') headers.set('X-Client-Platform', 'web');
+    if (mode === 'body') headers.set('Content-Type', 'application/json');
     const response = await fetch(`${this.options.baseUrl}/auth/refresh`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refreshToken }),
+      headers,
+      ...(mode === 'body' ? { body: JSON.stringify({ refresh_token: refreshToken }) } : {}),
+      ...(mode === 'cookie' ? { credentials: 'include' as const } : {}),
     });
     if (!response.ok) {
       await this.options.clearSession();
@@ -51,7 +57,7 @@ export class ApiClient {
     }
     const json = await response.json();
     const parsed = tokenResponseSchema.parse(json);
-    await this.options.setRefreshToken(parsed.refresh_token);
+    if (mode === 'body' && parsed.refresh_token) await this.options.setRefreshToken(parsed.refresh_token);
     this.options.setAccessToken(parsed.access_token);
     return parsed;
   }
@@ -60,6 +66,7 @@ export class ApiClient {
     const execute = async (retryUnauthorized: boolean): Promise<Response> => {
       const headers = new Headers(init.headers);
       if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+      if (this.options.refreshTokenMode === 'cookie') headers.set('X-Client-Platform', 'web');
       const accessToken = this.options.getAccessToken();
       if (authenticated && accessToken) {
         headers.set('Authorization', `Bearer ${accessToken}`);
@@ -67,6 +74,7 @@ export class ApiClient {
       const response = await fetch(`${this.options.baseUrl}${path}`, {
         ...init,
         headers,
+        ...(this.options.refreshTokenMode === 'cookie' ? { credentials: 'include' } : {}),
       });
       if (response.status === 401 && authenticated && retryUnauthorized) {
         await this.refresh();
@@ -98,9 +106,13 @@ export class ApiClient {
   async requestBinary(path: string): Promise<ArrayBuffer> {
     const execute = async (retryUnauthorized: boolean): Promise<Response> => {
       const headers = new Headers({ Accept: 'image/png,image/jpeg,*/*' });
+      if (this.options.refreshTokenMode === 'cookie') headers.set('X-Client-Platform', 'web');
       const accessToken = this.options.getAccessToken();
       if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-      const response = await fetch(`${this.options.baseUrl}${path}`, { headers });
+      const response = await fetch(`${this.options.baseUrl}${path}`, {
+        headers,
+        ...(this.options.refreshTokenMode === 'cookie' ? { credentials: 'include' } : {}),
+      });
       if (response.status === 401 && retryUnauthorized) {
         await this.refresh();
         return execute(false);

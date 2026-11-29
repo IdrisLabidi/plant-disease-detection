@@ -1,8 +1,9 @@
 import type { PropsWithChildren } from 'react';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import type { z } from 'zod';
 
-import { ApiClient } from '@/api/client';
+import { ApiClient, ApiError } from '@/api/client';
 import { tokenResponseSchema, userSchema } from '@/api/schemas';
 import { loadConfig } from '@/config';
 import { clearRefreshToken, getRefreshToken, setRefreshToken } from './tokenStorage';
@@ -60,6 +61,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         getRefreshToken,
         setRefreshToken,
         clearSession,
+        refreshTokenMode: Platform.OS === 'web' ? 'cookie' : 'body',
       }),
     [clearSession, config.apiUrl],
   );
@@ -70,8 +72,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
         await api.refresh();
         const me = await api.request<unknown>('/me');
         setUser(userSchema.parse(me));
-      } catch {
+      } catch (error) {
         await clearSession();
+        if (!(error instanceof ApiError && error.status === 401)) {
+          console.error('Unable to restore the saved session', error);
+        }
       } finally {
         setRestoring(false);
       }
@@ -81,7 +86,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const storeTokens = useCallback(async (payload: unknown) => {
     const parsed = tokenResponseSchema.parse(payload);
     accessSession.set(parsed.access_token);
-    await setRefreshToken(parsed.refresh_token);
+    if (parsed.refresh_token) await setRefreshToken(parsed.refresh_token);
     setUser(parsed.user);
   }, []);
 
@@ -120,13 +125,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const logout = useCallback(async () => {
     try {
       const refreshToken = await getRefreshToken();
-      if (refreshToken) {
+      if (Platform.OS === 'web' || refreshToken) {
         await api.request(
           '/auth/logout',
           {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ refresh_token: refreshToken }),
+            ...(refreshToken
+              ? {
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ refresh_token: refreshToken }),
+                }
+              : {}),
           },
           false,
         );
@@ -182,7 +191,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         credentials.provider === 'google'
           ? {
               id_token: credentials.idToken,
-              nonce: credentials.nonce ?? '',
+              ...(credentials.nonce ? { nonce: credentials.nonce } : {}),
             }
           : { access_token: credentials.accessToken };
       await api.request(`/auth/link/${providerName}`, {
