@@ -14,7 +14,7 @@ from ..db import get_db
 from ..deps import current_user
 from ..ml.pipeline import classify
 from ..ml.pipeline import segment as run_segment
-from ..ml.preprocess import normalize_image, sanitize_image
+from ..ml.preprocess import UnsupportedImageFormat, normalize_image, sanitize_image
 from ..models import Scan, User
 from ..schemas import ScanResponse
 from ..storage import LocalScanStorage
@@ -71,10 +71,10 @@ def create_scan(
     content = file.file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     if len(content) > get_settings().max_upload_mb * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Image too large")
-    if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
-        raise HTTPException(status_code=415, detail="Unsupported image type")
     try:
         sanitized, sanitized_size = sanitize_image(content)
+    except UnsupportedImageFormat:
+        raise HTTPException(status_code=415, detail="Unsupported image type") from None
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid image") from None
 
