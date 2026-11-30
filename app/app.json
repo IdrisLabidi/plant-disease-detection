@@ -5,6 +5,7 @@
     "scheme": "plant-disease",
     "version": "1.0.0",
     "orientation": "portrait",
+    "assetBundlePatterns": ["assets/models/*"],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
