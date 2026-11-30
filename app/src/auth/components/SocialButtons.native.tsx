@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { faGoogle, faFacebook } from '@fortawesome/free-brands-svg-icons';
 
-import { useAuth } from './AuthProvider';
+import { useAuth } from '../AuthProvider';
 import { ThemedText as Text, useThemeStyles, useTheme } from '@/theme';
 
 

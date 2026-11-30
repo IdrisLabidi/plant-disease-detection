@@ -2,9 +2,11 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
+    "moduleResolution": "bundler",
     "types": ["jest", "node"],
     "baseUrl": ".",
     "ignoreDeprecations": "6.0",
+    "moduleSuffixes": [".native", ".web", ""],
     "paths": {
       "@/*": ["./src/*"]
     }

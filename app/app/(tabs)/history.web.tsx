@@ -1,0 +1,145 @@
+import { useRouter } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { z } from 'zod';
+
+import { useAuth } from '@/auth/AuthProvider';
+import { historyItemSchema } from '@/inference/schemas';
+import { ThemedText as Text, useThemeStyles } from '@/theme';
+
+const historySchema = z.object({
+  items: z.array(historyItemSchema),
+  next_cursor: z.string().nullable(),
+});
+
+type HistoryItem = z.infer<typeof historyItemSchema>;
+
+export default function HistoryScreen() {
+  const { api } = useAuth();
+  const router = useRouter();
+  const [items, setItems] = useState<HistoryItem[]>([]);
+  const [cursor, setCursor] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const styles = useThemeStyles((theme) => StyleSheet.create({
+    page: {
+      flex: 1,
+      padding: theme.spacing.xl,
+      width: '100%',
+      maxWidth: 960,
+      alignSelf: 'center',
+      backgroundColor: theme.colors.background,
+    },
+    title: { fontSize: theme.typography.display, fontWeight: '700', marginBottom: theme.spacing.md },
+    list: { gap: theme.spacing.sm, paddingBottom: theme.spacing.lg },
+    card: {
+      borderWidth: 1,
+      borderColor: theme.colors.subtleBorder,
+      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.surface,
+      overflow: 'hidden',
+    },
+    content: { padding: 14, gap: theme.spacing.xs, minHeight: 44 },
+    name: { fontSize: theme.typography.heading, fontWeight: '700' },
+    delete: {
+      minHeight: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderTopWidth: 1,
+      borderTopColor: theme.colors.dangerSoft,
+    },
+    deleteText: { color: theme.colors.danger, fontWeight: '700' },
+    error: { color: theme.colors.danger, marginBottom: theme.spacing.sm },
+  }));
+
+  const load = useCallback(
+    async (nextCursor: string | null = null) => {
+      if (nextCursor) setLoadingMore(true);
+      else setLoading(true);
+      setError(null);
+      try {
+        const query = nextCursor ? `?cursor=${encodeURIComponent(nextCursor)}` : '';
+        const payload = historySchema.parse(await api.request<unknown>(`/scans${query}`));
+        setItems((current) => (nextCursor ? [...current, ...payload.items] : payload.items));
+        setCursor(payload.next_cursor);
+      } catch (caught) {
+        setError(caught instanceof Error ? caught.message : 'Unable to load history');
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [api],
+  );
+
+  useEffect(() => {
+    void Promise.resolve().then(() => load());
+  }, [load]);
+
+  const remove = async (id: string) => {
+    try {
+      await api.request(`/scans/${id}`, { method: 'DELETE' });
+      setItems((current) => current.filter((item) => item.id !== id));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : 'Unable to delete scan');
+    }
+  };
+
+  const open = (item: HistoryItem) => {
+    router.push({
+      pathname: '/scan/[id]',
+      params: { id: item.id },
+    });
+  };
+
+  return (
+    <View style={styles.page}>
+      <Text accessibilityRole="header" style={styles.title}>
+        History
+      </Text>
+      {loading ? <ActivityIndicator accessibilityLabel="Loading scan history" /> : null}
+      {error ? (
+        <Text accessibilityLiveRegion="polite" style={styles.error}>
+          {error}
+        </Text>
+      ) : null}
+      {!loading && !error && items.length === 0 ? (
+        <Text>No scans yet. Start by scanning a leaf.</Text>
+      ) : null}
+      <FlatList
+        contentContainerStyle={styles.list}
+        data={items}
+        keyExtractor={(item) => item.id}
+        onEndReached={() => {
+          if (cursor && !loadingMore) void load(cursor);
+        }}
+        onEndReachedThreshold={0.5}
+        renderItem={({ item }) => (
+          <View style={styles.card}>
+            <Pressable accessibilityRole="button" onPress={() => open(item)} style={styles.content}>
+              <Text style={styles.name}>{item.top_class}</Text>
+              <Text>{Math.round(item.confidence * 100)}% confidence</Text>
+              <Text>
+                {item.source === 'server' ? 'Server' : 'Device'} • {item.model_name} •{' '}
+                {item.model_version}
+              </Text>
+              <Text>{new Date(item.created_at).toLocaleString()}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void remove(item.id)}
+              style={styles.delete}
+            >
+              <Text style={styles.deleteText}>Delete</Text>
+            </Pressable>
+          </View>
+        )}
+        ListFooterComponent={
+          loadingMore ? <ActivityIndicator accessibilityLabel="Loading more scans" /> : undefined
+        }
+      />
+    </View>
+  );
+}
+
