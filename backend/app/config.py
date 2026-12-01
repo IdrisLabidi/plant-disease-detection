@@ -43,6 +43,14 @@ class Settings(BaseSettings):
     cloudinary_cloud_name: str = ""
     cloudinary_api_key: str = ""
     cloudinary_api_secret: SecretStr | None = None
+    ollama_base_url: str = ""
+    ollama_model: str = "llama3.1"
+    ollama_context_window: int = Field(default=8192, ge=1024, le=16384)
+    rag_embedding_model: str = "BAAI/bge-m3"
+    rag_qdrant_url: str = "http://localhost:6333"
+    rag_qdrant_collection: str = "plant_disease_collection"
+    rag_top_k: int = Field(default=5, ge=1, le=50)
+    rag_memory_token_limit: int = Field(default=3000, ge=256)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

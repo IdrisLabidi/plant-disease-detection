@@ -85,6 +85,25 @@ class FacebookLoginRequest(BaseModel):
     access_token: str = Field(min_length=20)
 
 
+class ChatRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=128)
+    message: str = Field(min_length=1, max_length=10000)
+    plant_filter: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class ChatSource(BaseModel):
+    source_fichier: str | None
+    plante: str | None
+    content: str
+    metadata: dict[str, Any]
+    score: float | None = None
+
+
+class ChatResponse(BaseModel):
+    response: str
+    sources: list[ChatSource]
+
+
 class TopPrediction(BaseModel):
     class_name: str
     probability: float = Field(ge=0, le=1)
