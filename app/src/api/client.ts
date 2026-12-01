@@ -52,7 +52,7 @@ export class ApiClient {
       ...(mode === 'cookie' ? { credentials: 'include' as const } : {}),
     });
     if (!response.ok) {
-      await this.options.clearSession();
+      if (response.status === 401) await this.options.clearSession();
       throw new ApiError(response.status, 'Session expired');
     }
     const json = await response.json();

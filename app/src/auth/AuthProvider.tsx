@@ -7,6 +7,7 @@ import { ApiClient, ApiError } from '@/api/client';
 import { tokenResponseSchema, userSchema } from '@/api/schemas';
 import { loadConfig } from '@/config';
 import { clearRefreshToken, getRefreshToken, setRefreshToken } from './tokenStorage';
+import { clearSavedUser, getSavedUser, setSavedUser } from './userStorage';
 import type { SocialProviderName } from './social/types';
 import { signInWithProvider } from './social/registry';
 
@@ -41,6 +42,26 @@ class AccessSession {
 }
 const accessSession = new AccessSession();
 
+function getApiBaseUrl(apiUrl: string): string {
+  if (Platform.OS !== 'web' || process.env.NODE_ENV === 'production' || typeof window === 'undefined') {
+    return apiUrl;
+  }
+
+  const configuredUrl = new URL(apiUrl);
+  const pageHost = window.location.hostname;
+  const isLocalHost = (hostname: string) =>
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1' ||
+    /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(hostname);
+
+  // Keep local web frontend and API on the same site so SameSite=Lax refresh cookies are sent.
+  if (isLocalHost(configuredUrl.hostname) && isLocalHost(pageHost)) {
+    configuredUrl.hostname = pageHost;
+  }
+
+  return configuredUrl.toString().replace(/\/$/, '');
+}
+
 export function AuthProvider({ children }: PropsWithChildren) {
   const [user, setUser] = useState<User | null>(null);
   const [restoring, setRestoring] = useState(true);
@@ -49,13 +70,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const clearSession = useCallback(async () => {
     accessSession.set(null);
     setUser(null);
-    await clearRefreshToken();
+    await Promise.all([clearRefreshToken(), clearSavedUser()]);
   }, []);
 
   const api = useMemo(
     () =>
       new ApiClient({
-        baseUrl: config.apiUrl,
+        baseUrl: getApiBaseUrl(config.apiUrl),
         getAccessToken: () => accessSession.value,
         setAccessToken: (token) => accessSession.set(token),
         getRefreshToken,
@@ -69,12 +90,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     void (async () => {
       try {
+        const savedUser = await getSavedUser();
+        if (savedUser) setUser(savedUser);
+
         await api.refresh();
         const me = await api.request<unknown>('/me');
-        setUser(userSchema.parse(me));
+        const currentUser = userSchema.parse(me);
+        setUser(currentUser);
+        await setSavedUser(currentUser);
       } catch (error) {
-        await clearSession();
-        if (!(error instanceof ApiError && error.status === 401)) {
+        if (error instanceof ApiError && error.status === 401) {
+          await clearSession();
+        } else {
           console.error('Unable to restore the saved session', error);
         }
       } finally {
@@ -88,6 +115,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     accessSession.set(parsed.access_token);
     if (parsed.refresh_token) await setRefreshToken(parsed.refresh_token);
     setUser(parsed.user);
+    await setSavedUser(parsed.user);
   }, []);
 
   const login = useCallback(

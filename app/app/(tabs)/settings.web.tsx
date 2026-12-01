@@ -1,5 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import {
+  faArrowRightFromBracket,
+  faLink,
+  faLock,
+  faShieldHalved,
+  faTriangleExclamation,
+  faUserSlash,
+} from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { FacebookProvider } from '@/auth/social/facebook';
@@ -15,51 +31,117 @@ export default function SettingsScreen() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const [loadingIdentities, setLoadingIdentities] = useState(true);
   const { colors } = useTheme();
-  const styles = useThemeStyles((theme) => StyleSheet.create({
-    page: {
-      alignItems: 'center',
-      gap: theme.spacing.md,
-      padding: theme.spacing.xl,
-      width: '100%',
-      maxWidth: 800,
-      alignSelf: 'center',
-      backgroundColor: theme.colors.background,
-    },
-    title: { fontSize: theme.typography.title, fontWeight: '700', marginBottom: theme.spacing.sm },
-    heading: { fontSize: theme.typography.heading, fontWeight: '700', marginTop: theme.spacing.md },
-    input: {
-      width: '100%',
-      color: theme.colors.text,
-      backgroundColor: theme.colors.surface,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      borderRadius: theme.radius.sm,
-      minHeight: 48,
-      paddingHorizontal: theme.spacing.md,
-    },
-    button: {
-      minWidth: 220,
-      minHeight: 48,
-      borderRadius: theme.radius.sm,
-      backgroundColor: theme.colors.primary,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    buttonText: { color: theme.colors.onPrimary, fontWeight: '700' },
-    danger: {
-      minWidth: 220,
-      minHeight: 48,
-      borderRadius: theme.radius.sm,
-      backgroundColor: theme.colors.danger,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-  }));
+  const styles = useThemeStyles((theme) =>
+    StyleSheet.create({
+      page: {
+        alignItems: 'stretch',
+        gap: theme.spacing.md,
+        width: '100%',
+        maxWidth: 1000,
+        alignSelf: 'center',
+      },
+      title: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6 },
+      subtitle: { color: theme.colors.mutedText, marginTop: 5 },
+      card: {
+        padding: 22,
+        gap: theme.spacing.md,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: theme.colors.subtleBorder,
+        backgroundColor: theme.colors.surface,
+      },
+      cardTitle: { fontSize: 17, fontWeight: '800' },
+      cardCopy: { color: theme.colors.mutedText, lineHeight: 20, marginTop: 4 },
+      cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+      iconTile: {
+        width: 42,
+        height: 42,
+        borderRadius: 13,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: theme.colors.primarySoft,
+      },
+      identityRow: {
+        minHeight: 48,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: theme.spacing.sm,
+        paddingVertical: 5,
+      },
+      identityName: { flex: 1, fontWeight: '700', textTransform: 'capitalize' },
+      secondary: {
+        minHeight: 40,
+        paddingHorizontal: 13,
+        borderRadius: 10,
+        borderWidth: 1,
+        borderColor: theme.colors.subtleBorder,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 8,
+      },
+      secondaryText: { color: theme.colors.text, fontWeight: '700', fontSize: 13 },
+      formRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+      input: {
+        flex: 1,
+        minWidth: 220,
+        color: theme.colors.text,
+        backgroundColor: theme.colors.surface,
+        borderWidth: 1,
+        borderColor: theme.colors.border,
+        borderRadius: 10,
+        minHeight: 48,
+        paddingHorizontal: theme.spacing.md,
+      },
+      button: {
+        minWidth: 180,
+        minHeight: 48,
+        borderRadius: 10,
+        backgroundColor: theme.colors.primary,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.md,
+        flexDirection: 'row',
+        gap: 9,
+      },
+      buttonText: { color: theme.colors.onPrimary, fontWeight: '700' },
+      danger: {
+        minWidth: 180,
+        minHeight: 48,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.md,
+        flexDirection: 'row',
+        gap: 9,
+        backgroundColor: theme.colors.dangerSoft,
+      },
+      dangerText: { color: theme.colors.danger, fontWeight: '700' },
+      message: { color: theme.colors.primary, fontWeight: '600' },
+      warning: {
+        flexDirection: 'row',
+        alignItems: 'flex-start',
+        gap: 10,
+        padding: 13,
+        borderRadius: 12,
+        backgroundColor: theme.colors.warningSoft,
+      },
+      warningCopy: { flex: 1, color: theme.colors.warning, lineHeight: 20, fontSize: 13 },
+    }),
+  );
 
   const loadIdentities = useCallback(async () => {
-    const result = await api.request<Identity[]>('/me/identities');
-    setIdentities(result);
+    setLoadingIdentities(true);
+    try {
+      const result = await api.request<Identity[]>('/me/identities');
+      setIdentities(result);
+    } catch (caught) {
+      setMessage(caught instanceof Error ? caught.message : 'Unable to load linked accounts');
+    } finally {
+      setLoadingIdentities(false);
+    }
   }, [api]);
 
   useEffect(() => {
@@ -121,94 +203,188 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Text accessibilityRole="header" style={styles.title}>
-        Settings
-      </Text>
-      <Text accessibilityRole="header" style={styles.heading}>
-        Linked accounts
-      </Text>
-      {identities.map((identity) => (
-        <Pressable
-          accessibilityRole="button"
-          key={identity.provider}
-          onPress={() => void unlink(identity.provider as 'google' | 'facebook')}
-          style={styles.button}
-        >
-          <Text style={styles.buttonText}>Unlink {identity.provider}</Text>
-        </Pressable>
-      ))}
-      {['google', 'facebook'].map((provider) =>
-        identities.some((identity) => identity.provider === provider) ? null : (
+      <View>
+        <Text accessibilityRole="header" style={styles.title}>
+          Account settings
+        </Text>
+        <Text style={styles.subtitle}>Manage sign-in methods and keep your account secure.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={styles.iconTile}>
+            <FontAwesomeIcon icon={faLink} color={colors.primary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Linked accounts</Text>
+            <Text style={styles.cardCopy}>Connect a provider for another way to sign in.</Text>
+          </View>
+        </View>
+        {loadingIdentities ? (
+          <ActivityIndicator accessibilityLabel="Loading linked accounts" />
+        ) : null}
+        {identities.map((identity) => (
+          <View key={identity.provider} style={styles.identityRow}>
+            <Text style={styles.identityName}>{identity.provider}</Text>
+            <Text numberOfLines={1} style={styles.cardCopy}>
+              {identity.email_at_link}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => void unlink(identity.provider as 'google' | 'facebook')}
+              style={styles.secondary}
+            >
+              <Text style={styles.secondaryText}>Unlink</Text>
+            </Pressable>
+          </View>
+        ))}
+        <View style={styles.formRow}>
+          {(['google', 'facebook'] as const).map((provider) =>
+            identities.some((identity) => identity.provider === provider) ? null : (
+              <Pressable
+                accessibilityRole="button"
+                key={provider}
+                onPress={() => void link(provider)}
+                style={styles.secondary}
+              >
+                <Text style={styles.secondaryText}>Link {provider}</Text>
+              </Pressable>
+            ),
+          )}
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={styles.iconTile}>
+            <FontAwesomeIcon icon={faLock} color={colors.primary} />
+          </View>
+          <View>
+            <Text style={styles.cardTitle}>Change password</Text>
+            <Text style={styles.cardCopy}>Use a strong password you don’t use elsewhere.</Text>
+          </View>
+        </View>
+        <View style={styles.formRow}>
+          <TextInput
+            accessibilityLabel="Current password"
+            autoComplete="current-password"
+            onChangeText={setCurrentPassword}
+            placeholder="Current password"
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry
+            style={styles.input}
+            value={currentPassword}
+          />
+          <TextInput
+            accessibilityLabel="New password"
+            autoComplete="new-password"
+            onChangeText={setNewPassword}
+            placeholder="New password"
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry
+            style={styles.input}
+            value={newPassword}
+          />
           <Pressable
             accessibilityRole="button"
-            key={provider}
-            onPress={() => void link(provider as 'google' | 'facebook')}
+            onPress={() => void setPassword()}
             style={styles.button}
           >
-            <Text style={styles.buttonText}>Link {provider}</Text>
+            <Text style={styles.buttonText}>Update password</Text>
           </Pressable>
-        ),
-      )}
-      <Text accessibilityRole="header" style={styles.heading}>
-        Password
-      </Text>
-      <TextInput
-        accessibilityLabel="Current password"
-        onChangeText={setCurrentPassword}
-        placeholder="Current password"
-        placeholderTextColor={colors.mutedText}
-        secureTextEntry
-        style={styles.input}
-        value={currentPassword}
-      />
-      <TextInput
-        accessibilityLabel="New password"
-        onChangeText={setNewPassword}
-        placeholder="New password"
-        placeholderTextColor={colors.mutedText}
-        secureTextEntry
-        style={styles.input}
-        value={newPassword}
-      />
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void setPassword()}
-        style={styles.button}
-      >
-        <Text style={styles.buttonText}>Change password</Text>
-      </Pressable>
-      {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
-      <Text accessibilityRole="header" style={styles.heading}>
-        Delete account
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void removeAccount()}
-        style={styles.danger}
-      >
-        <Text style={styles.buttonText}>Delete with password</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void removeAccount('google')}
-        style={styles.danger}
-      >
-        <Text style={styles.buttonText}>Delete after Google re-authentication</Text>
-      </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => void removeAccount('facebook')}
-        style={styles.danger}
-      >
-        <Text style={styles.buttonText}>Delete after Facebook re-authentication</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={logout} style={styles.button}>
-        <Text style={styles.buttonText}>Log out</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={logoutAll} style={styles.button}>
-        <Text style={styles.buttonText}>Log out everywhere</Text>
-      </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={styles.iconTile}>
+            <FontAwesomeIcon icon={faShieldHalved} color={colors.primary} />
+          </View>
+          <View>
+            <Text style={styles.cardTitle}>Session controls</Text>
+            <Text style={styles.cardCopy}>
+              Sign out here or end sessions on your other devices.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.formRow}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void logout()}
+            style={styles.secondary}
+          >
+            <FontAwesomeIcon icon={faArrowRightFromBracket} color={colors.text} size={14} />
+            <Text style={styles.secondaryText}>Log out</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void logoutAll()}
+            style={styles.secondary}
+          >
+            <FontAwesomeIcon icon={faShieldHalved} color={colors.text} size={14} />
+            <Text style={styles.secondaryText}>Log out everywhere</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <View style={[styles.iconTile, { backgroundColor: colors.dangerSoft }]}>
+            <FontAwesomeIcon icon={faTriangleExclamation} color={colors.danger} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.cardTitle}>Delete account</Text>
+            <Text style={styles.cardCopy}>
+              This permanently removes your account and saved data.
+            </Text>
+          </View>
+        </View>
+        <View style={styles.warning}>
+          <FontAwesomeIcon icon={faTriangleExclamation} color={colors.warning} size={14} />
+          <Text style={styles.warningCopy}>
+            Choose the sign-in method connected to your account to confirm deletion.
+          </Text>
+        </View>
+        <View style={styles.formRow}>
+          <TextInput
+            accessibilityLabel="Current password for account deletion"
+            autoComplete="current-password"
+            onChangeText={setCurrentPassword}
+            placeholder="Confirm with password"
+            placeholderTextColor={colors.mutedText}
+            secureTextEntry
+            style={styles.input}
+            value={currentPassword}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => void removeAccount()}
+            style={styles.danger}
+          >
+            <FontAwesomeIcon icon={faUserSlash} color={colors.danger} size={14} />
+            <Text style={styles.dangerText}>Delete with password</Text>
+          </Pressable>
+          {(['google', 'facebook'] as const)
+            .filter((provider) => identities.some((identity) => identity.provider === provider))
+            .map((provider) => (
+              <Pressable
+                accessibilityRole="button"
+                key={provider}
+                onPress={() => void removeAccount(provider)}
+                style={styles.danger}
+              >
+                <FontAwesomeIcon icon={faUserSlash} color={colors.danger} size={14} />
+                <Text style={styles.dangerText}>Delete using {provider}</Text>
+              </Pressable>
+            ))}
+        </View>
+      </View>
+
+      {message ? (
+        <Text accessibilityLiveRegion="polite" style={styles.message}>
+          {message}
+        </Text>
+      ) : null}
     </ScrollView>
   );
 }
-
