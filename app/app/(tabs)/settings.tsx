@@ -9,6 +9,8 @@ import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 type Identity = { provider: string; email_at_link: string };
 
 export default function SettingsScreen() {
+  //TODO: Refactor this component for better looks on mobile devices. This is a placeholder for now.;
+
   const { api, logout, logoutAll, linkIdentity, unlinkIdentity, changePassword, deleteAccount } =
     useAuth();
   const [identities, setIdentities] = useState<Identity[]>([]);

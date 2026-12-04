@@ -3,6 +3,7 @@ import {
   faClockRotateLeft,
   faGear,
   faLeaf,
+  faRobot,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { Link, Redirect, Slot, usePathname, useRouter } from 'expo-router';
@@ -13,6 +14,7 @@ import { useTheme } from '@/theme';
 
 const NAV_ITEMS = [
   { label: 'Overview', href: '/(tabs)' as const, icon: faLeaf },
+  { label: 'Chat', href: '/(tabs)/new-chat' as const, icon: faRobot },
   { label: 'History', href: '/(tabs)/history' as const, icon: faClockRotateLeft },
   { label: 'Settings', href: '/(tabs)/settings' as const, icon: faGear },
 ];
@@ -78,21 +80,25 @@ export default function WebSidebarLayout() {
                         hovered && !isActive && { backgroundColor: theme.colors.background },
                         pressed && styles.pressed,
                         compact && styles.navItemCompact,
+                        { paddingVertical: compact ? 8 : 10, marginHorizontal: 8 ,marginVertical: 4 },
                       ]}
                     >
-                      <FontAwesomeIcon
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+                        <FontAwesomeIcon
                         icon={item.icon}
                         size={16}
                         color={isActive ? theme.colors.primary : theme.colors.mutedText}
-                      />
-                      <Text
-                        style={[
-                          styles.navLabel,
-                          { color: isActive ? theme.colors.primary : theme.colors.text },
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
+                        />
+                        <Text
+                          style={[
+                            styles.navLabel,
+                            { color: isActive ? theme.colors.primary : theme.colors.text },
+                          ]}
+                        >
+                          {item.label}
+                        </Text>
+                      </View>
+                  
                     </Pressable>
                   </Link>
                 );
@@ -145,7 +151,7 @@ export default function WebSidebarLayout() {
           ]}
         >
           <Text style={[styles.breadcrumb, { color: theme.colors.mutedText }]}>
-            FOLIASCAN / YOUR WORKSPACE
+            FLORASCAN / YOUR WORKSPACE
           </Text>
           <View style={[styles.status, { backgroundColor: theme.colors.primarySoft }]}>
             <View style={[styles.statusDot, { backgroundColor: theme.colors.primary }]} />
