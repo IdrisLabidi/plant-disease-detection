@@ -56,10 +56,15 @@ export default function WebSidebarLayout() {
       >
         <View style={styles.sidebarTop}>
         
-          <Image style={[styles.brand,  { width: 200, height:50 }]} 
+          <Image
+            style={[styles.brand, { width: 200, height: 50 }]}
             resizeMode="contain"
-            src={theme.mode === 'dark' ? require('../../assets/florascan-logo-dark.png') : require('../../assets/florascan-logo.png')}
-           />
+            source={
+              theme.mode === 'dark'
+                ? require('../../assets/florascan-logo-dark.png')
+                : require('../../assets/florascan-logo.png')
+            }
+          />
 
           <Text style={[styles.sectionLabel, { color: theme.colors.mutedText }]}>WORKSPACE</Text>
           <ScrollView horizontal={compact} showsHorizontalScrollIndicator={false}>
