@@ -1,32 +1,11 @@
 import { useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { useAuth } from '@/auth/AuthProvider';
-import type { ScanResult } from '@/inference/types';
-
-const historyItemSchema = z.object({
-  id: z.string(),
-  client_id: z.string().nullable(),
-  created_at: z.string(),
-  source: z.enum(['server', 'device']),
-  model_name: z.enum(['resnet50', 'mobilenet']),
-  model_version: z.string(),
-  top_class: z.string(),
-  confidence: z.number(),
-  top3: z.array(
-    z.object({
-      class_name: z.string(),
-      probability: z.number(),
-    }),
-  ),
-  unsure: z.boolean(),
-  lesion_area_frac: z.number().nullable(),
-  mask_url: z.string().nullable().optional(),
-  latency_ms: z.number().nullable(),
-  notes: z.string().nullable(),
-});
+import { historyItemSchema } from '@/inference/schemas';
+import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
   items: z.array(historyItemSchema),
@@ -43,6 +22,36 @@ export default function HistoryScreen() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const styles = useThemeStyles((theme) => StyleSheet.create({
+    page: {
+      flex: 1,
+      padding: theme.spacing.lg,
+      width: '100%',
+      maxWidth: theme.layout.contentMaxWidth,
+      alignSelf: 'center',
+      backgroundColor: theme.colors.background,
+    },
+    title: { fontSize: theme.typography.display, fontWeight: '700', marginBottom: theme.spacing.md },
+    list: { gap: theme.spacing.sm, paddingBottom: theme.spacing.lg },
+    card: {
+      borderWidth: 1,
+      borderColor: theme.colors.subtleBorder,
+      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.surface,
+      overflow: 'hidden',
+    },
+    content: { padding: 14, gap: theme.spacing.xs, minHeight: 44 },
+    name: { fontSize: theme.typography.heading, fontWeight: '700' },
+    delete: {
+      minHeight: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderTopWidth: 1,
+      borderTopColor: theme.colors.dangerSoft,
+    },
+    deleteText: { color: theme.colors.danger, fontWeight: '700' },
+    error: { color: theme.colors.danger, marginBottom: theme.spacing.sm },
+  }));
 
   const load = useCallback(
     async (nextCursor: string | null = null) => {
@@ -78,23 +87,9 @@ export default function HistoryScreen() {
   };
 
   const open = (item: HistoryItem) => {
-    const result: ScanResult = {
-      scanId: item.id,
-      source: item.source,
-      modelName: item.model_name,
-      modelVersion: item.model_version,
-      top3: item.top3.map((prediction) => ({
-        className: prediction.class_name,
-        probability: prediction.probability,
-      })),
-      unsure: item.unsure,
-      lesionAreaFrac: item.lesion_area_frac,
-      maskUri: item.mask_url ?? null,
-      latencyMs: item.latency_ms ?? 0,
-    };
     router.push({
       pathname: '/scan/[id]',
-      params: { id: item.id, result: JSON.stringify(result) },
+      params: { id: item.id },
     });
   };
 
@@ -148,20 +143,3 @@ export default function HistoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, padding: 20, width: '100%', maxWidth: 520, alignSelf: 'center' },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 12 },
-  list: { gap: 10, paddingBottom: 20 },
-  card: { borderWidth: 1, borderColor: '#cbd5e1', borderRadius: 10, overflow: 'hidden' },
-  content: { padding: 14, gap: 4, minHeight: 44 },
-  name: { fontSize: 18, fontWeight: '700' },
-  delete: {
-    minHeight: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderTopWidth: 1,
-    borderTopColor: '#fecaca',
-  },
-  deleteText: { color: '#b91c1c', fontWeight: '700' },
-  error: { color: '#b91c1c', marginBottom: 8 },
-});

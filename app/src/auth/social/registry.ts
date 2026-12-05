@@ -10,6 +10,5 @@ export async function signInWithProvider(
   name: SocialProviderName,
   providers?: Partial<Record<SocialProviderName, SocialProvider>>,
 ): Promise<SocialCredentials> {
-  const provider = providers?.[name] ?? createSocialProvider(name);
-  return provider.signIn();
+  return (providers?.[name] ?? createSocialProvider(name)).signIn();
 }

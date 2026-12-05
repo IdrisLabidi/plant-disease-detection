@@ -13,6 +13,10 @@ Official references:
 Create separate OAuth 2.0 client IDs for web, Android, and iOS where the provider console requires them.
 Set every configured client ID in `GOOGLE_CLIENT_IDS`, separated by commas. The backend verifies the
 ID token signature and claims, including expiry, issuer, audience, subject, and optional nonce.
+Set `GOOGLE_CLIENT_SECRET` only on the backend for the Web OAuth client. The Web app uses PKCE and
+posts its authorization code and verifier to `/auth/oauth/google/exchange`; the backend exchanges it
+with Google and verifies the returned ID token before returning it to the app. Never expose the
+client secret in an `EXPO_PUBLIC_*` variable.
 
 Platform-specific redirect/package/bundle settings must be configured in the Google provider console:
 

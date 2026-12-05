@@ -2,7 +2,9 @@ import logging
 import uuid
 from datetime import UTC, datetime, timedelta
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,8 +15,15 @@ from ..models import OAuthIdentity, RefreshToken, User
 from ..oauth.base import OAuthProvider, ProviderIdentity
 from ..oauth.facebook import FacebookOAuthProvider
 from ..oauth.google import GoogleOAuthProvider
-from ..schemas import FacebookLoginRequest, GoogleLoginRequest, TokenResponse, UserResponse
+from ..schemas import (
+    FacebookLoginRequest,
+    GoogleCodeExchangeRequest,
+    GoogleLoginRequest,
+    TokenResponse,
+    UserResponse,
+)
 from ..security import issue_access_token, new_refresh_token
+from .auth import _check_browser_origin, _deliver, _is_web
 
 router = APIRouter(prefix="/auth", tags=["oauth"])
 logger = logging.getLogger("auth.events")
@@ -151,20 +160,64 @@ def _verify(provider_name: str, credentials: str, nonce: str | None = None) -> P
         raise HTTPException(status_code=401, detail="Invalid OAuth credentials") from exc
 
 
+@router.post("/oauth/google/exchange")
+def google_code_exchange(payload: GoogleCodeExchangeRequest, request: Request) -> JSONResponse:
+    if not _is_web(request):
+        raise HTTPException(status_code=400, detail="This exchange is only available to the Web client")
+    _check_browser_origin(request)
+
+    settings = get_settings()
+    if not settings.google_client_secret:
+        raise HTTPException(status_code=503, detail="Google Web OAuth client secret is not configured on the server")
+    if payload.client_id not in settings.google_client_ids:
+        raise HTTPException(status_code=401, detail="Unrecognized Google OAuth client")
+
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            response = client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "grant_type": "authorization_code",
+                    "code": payload.code,
+                    "code_verifier": payload.code_verifier,
+                    "redirect_uri": payload.redirect_uri,
+                    "client_id": payload.client_id,
+                    "client_secret": settings.google_client_secret.get_secret_value(),
+                },
+            )
+            response.raise_for_status()
+            token_data = response.json()
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(status_code=401, detail="Google authorization code exchange failed") from exc
+
+    id_token = token_data.get("id_token") if isinstance(token_data, dict) else None
+    if not isinstance(id_token, str):
+        raise HTTPException(status_code=401, detail="Google did not return an ID token")
+    _verify("google", id_token, payload.nonce)
+    return JSONResponse(
+        content={"id_token": id_token},
+        headers={"Cache-Control": "no-store", "Pragma": "no-cache"},
+    )
+
+
 @router.post("/oauth/google", response_model=TokenResponse)
 def google_login(payload: GoogleLoginRequest, request: Request, db: Session = Depends(get_db)):
+    if _is_web(request):
+        _check_browser_origin(request)
     identity = _verify("google", payload.id_token, payload.nonce)
     user, is_new = _identity("google", identity, db)
     response = _tokens(user, db, request)
-    return response.model_copy(update={"is_new_user": is_new})
+    return _deliver(response.model_copy(update={"is_new_user": is_new}), request)
 
 
 @router.post("/oauth/facebook", response_model=TokenResponse)
 def facebook_login(payload: FacebookLoginRequest, request: Request, db: Session = Depends(get_db)):
+    if _is_web(request):
+        _check_browser_origin(request)
     identity = _verify("facebook", payload.access_token)
     user, is_new = _identity("facebook", identity, db)
     response = _tokens(user, db, request)
-    return response.model_copy(update={"is_new_user": is_new})
+    return _deliver(response.model_copy(update={"is_new_user": is_new}), request)
 
 
 @router.post("/link/{provider_name}")

@@ -73,8 +73,35 @@ class GoogleLoginRequest(BaseModel):
     nonce: str | None = None
 
 
+class GoogleCodeExchangeRequest(BaseModel):
+    code: str = Field(min_length=10)
+    code_verifier: str = Field(min_length=43, max_length=128)
+    redirect_uri: str = Field(min_length=1)
+    client_id: str = Field(min_length=1)
+    nonce: str = Field(min_length=1)
+
+
 class FacebookLoginRequest(BaseModel):
     access_token: str = Field(min_length=20)
+
+
+class ChatRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=128)
+    message: str = Field(min_length=1, max_length=10000)
+    plant_filter: str | None = Field(default=None, min_length=1, max_length=120)
+
+
+class ChatSource(BaseModel):
+    source_fichier: str | None
+    plante: str | None
+    content: str
+    metadata: dict[str, Any]
+    score: float | None = None
+
+
+class ChatResponse(BaseModel):
+    response: str
+    sources: list[ChatSource]
 
 
 class TopPrediction(BaseModel):
@@ -97,6 +124,7 @@ class ScanResponse(BaseModel):
     unsure: bool
     lesion_area_frac: float | None
     mask_url: str | None = None
+    image_url: str | None = None
     latency_ms: int | None
     notes: str | None
 

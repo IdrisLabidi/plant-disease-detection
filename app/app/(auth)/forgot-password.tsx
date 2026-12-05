@@ -1,14 +1,17 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, TextInput, View } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
+import { ThemedText, useAuthStyles, useTheme } from '@/theme';
 
 export default function ForgotPasswordScreen() {
   const { api } = useAuth();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const styles = useAuthStyles();
+  const { colors } = useTheme();
 
   const submit = async () => {
     setLoading(true);
@@ -32,19 +35,20 @@ export default function ForgotPasswordScreen() {
   return (
     <View style={styles.page}>
       <View style={styles.card}>
-        <Text accessibilityRole="header" style={styles.title}>
+        <ThemedText accessibilityRole="header" style={styles.title}>
           Reset password
-        </Text>
+        </ThemedText>
         <TextInput
           accessibilityLabel="Email"
           autoCapitalize="none"
           keyboardType="email-address"
           onChangeText={setEmail}
           placeholder="Email"
+          placeholderTextColor={colors.mutedText}
           style={styles.input}
           value={email}
         />
-        {message ? <Text accessibilityLiveRegion="polite">{message}</Text> : null}
+        {message ? <ThemedText accessibilityLiveRegion="polite">{message}</ThemedText> : null}
         <Pressable
           accessibilityRole="button"
           disabled={loading}
@@ -52,9 +56,9 @@ export default function ForgotPasswordScreen() {
           style={styles.button}
         >
           {loading ? (
-            <ActivityIndicator color="#fff" />
+            <ActivityIndicator color={colors.onPrimary} />
           ) : (
-            <Text style={styles.buttonText}>Send reset link</Text>
+            <ThemedText style={styles.buttonText}>Send reset link</ThemedText>
           )}
         </Pressable>
         <Link href="/(auth)/login" style={styles.link}>
@@ -65,24 +69,3 @@ export default function ForgotPasswordScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 20 },
-  card: { width: '100%', maxWidth: 420, gap: 12 },
-  title: { fontSize: 28, fontWeight: '700', marginBottom: 8 },
-  input: {
-    borderWidth: 1,
-    borderColor: '#64748b',
-    borderRadius: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
-  button: {
-    backgroundColor: '#166534',
-    minHeight: 48,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { color: '#fff', fontWeight: '700' },
-  link: { minHeight: 44, textAlign: 'center', paddingVertical: 12, color: '#1d4ed8' },
-});

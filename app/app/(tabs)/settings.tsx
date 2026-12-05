@@ -1,19 +1,63 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { FacebookProvider } from '@/auth/social/facebook';
 import { GoogleProvider } from '@/auth/social/google';
+import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 type Identity = { provider: string; email_at_link: string };
 
 export default function SettingsScreen() {
+  //TODO: Refactor this component for better looks on mobile devices. This is a placeholder for now.;
+
   const { api, logout, logoutAll, linkIdentity, unlinkIdentity, changePassword, deleteAccount } =
     useAuth();
   const [identities, setIdentities] = useState<Identity[]>([]);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
+  const { colors } = useTheme();
+  const styles = useThemeStyles((theme) => StyleSheet.create({
+    page: {
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      padding: theme.spacing.lg,
+      width: '100%',
+      maxWidth: theme.layout.contentMaxWidth,
+      alignSelf: 'center',
+      backgroundColor: theme.colors.background,
+    },
+    title: { fontSize: theme.typography.title, fontWeight: '700', marginBottom: theme.spacing.sm },
+    heading: { fontSize: theme.typography.heading, fontWeight: '700', marginTop: theme.spacing.md },
+    input: {
+      width: '100%',
+      color: theme.colors.text,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      borderRadius: theme.radius.sm,
+      minHeight: 48,
+      paddingHorizontal: theme.spacing.md,
+    },
+    button: {
+      minWidth: 220,
+      minHeight: 48,
+      borderRadius: theme.radius.sm,
+      backgroundColor: theme.colors.primary,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    buttonText: { color: theme.colors.onPrimary, fontWeight: '700' },
+    danger: {
+      minWidth: 220,
+      minHeight: 48,
+      borderRadius: theme.radius.sm,
+      backgroundColor: theme.colors.danger,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  }));
 
   const loadIdentities = useCallback(async () => {
     const result = await api.request<Identity[]>('/me/identities');
@@ -114,6 +158,7 @@ export default function SettingsScreen() {
         accessibilityLabel="Current password"
         onChangeText={setCurrentPassword}
         placeholder="Current password"
+        placeholderTextColor={colors.mutedText}
         secureTextEntry
         style={styles.input}
         value={currentPassword}
@@ -122,6 +167,7 @@ export default function SettingsScreen() {
         accessibilityLabel="New password"
         onChangeText={setNewPassword}
         placeholder="New password"
+        placeholderTextColor={colors.mutedText}
         secureTextEntry
         style={styles.input}
         value={newPassword}
@@ -168,33 +214,3 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  page: { alignItems: 'center', gap: 12, padding: 20, maxWidth: 520, alignSelf: 'center' },
-  title: { fontSize: 24, fontWeight: '700', marginBottom: 8 },
-  heading: { fontSize: 18, fontWeight: '700', marginTop: 12 },
-  input: {
-    width: '100%',
-    borderWidth: 1,
-    borderColor: '#64748b',
-    borderRadius: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
-  button: {
-    minWidth: 220,
-    minHeight: 48,
-    borderRadius: 8,
-    backgroundColor: '#166534',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  buttonText: { color: '#fff', fontWeight: '700' },
-  danger: {
-    minWidth: 220,
-    minHeight: 48,
-    borderRadius: 8,
-    backgroundColor: '#b91c1c',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

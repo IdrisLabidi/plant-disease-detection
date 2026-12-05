@@ -1,9 +1,12 @@
 {
-  "extends": "expo/tsconfig.base",
+  "extends": "expo/tsconfig.base.json",
   "compilerOptions": {
     "strict": true,
+    "moduleResolution": "bundler",
+    "types": ["jest", "node"],
     "baseUrl": ".",
-    "ignoreDeprecations": "5.0",
+    "ignoreDeprecations": "6.0",
+    "moduleSuffixes": [".native", ".web", ""],
     "paths": {
       "@/*": ["./src/*"]
     }

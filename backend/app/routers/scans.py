@@ -14,7 +14,7 @@ from ..db import get_db
 from ..deps import current_user
 from ..ml.pipeline import classify
 from ..ml.pipeline import segment as run_segment
-from ..ml.preprocess import normalize_image, sanitize_image
+from ..ml.preprocess import UnsupportedImageFormat, normalize_image, sanitize_image
 from ..models import Scan, User
 from ..schemas import ScanResponse
 from ..storage import LocalScanStorage
@@ -43,7 +43,8 @@ def _scan_response(scan: Scan) -> dict:
         "top3": scan.top3,
         "unsure": scan.unsure,
         "lesion_area_frac": scan.lesion_area_frac,
-        "mask_url": f"/scans/{scan.id}/mask" if scan.mask_path else None,
+        "mask_url": f"/scans/{scan.id}/mask" if scan.mask_path else scan.mask_url,
+        "image_url": f"/scans/{scan.id}/image" if scan.image_path else scan.image_url,
         "latency_ms": scan.latency_ms,
         "notes": scan.notes,
     }
@@ -70,10 +71,10 @@ def create_scan(
     content = file.file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     if len(content) > get_settings().max_upload_mb * 1024 * 1024:
         raise HTTPException(status_code=413, detail="Image too large")
-    if file.content_type not in {"image/jpeg", "image/png", "image/webp"}:
-        raise HTTPException(status_code=415, detail="Unsupported image type")
     try:
-        sanitized, _ = sanitize_image(content)
+        sanitized, sanitized_size = sanitize_image(content)
+    except UnsupportedImageFormat:
+        raise HTTPException(status_code=415, detail="Unsupported image type") from None
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid image") from None
 
@@ -107,22 +108,26 @@ def create_scan(
             lesion_area_frac, mask_image = run_segment(
                 registry.segmenters[segmenter_key], seg_card, seg_tensor
             )
-        mask_bytes = b""
+        if mask_image.size != sanitized_size:
+            mask_image = mask_image.resize(sanitized_size, mask_image.Resampling.NEAREST if hasattr(mask_image, "Resampling") else 0)
         import io
 
         output = io.BytesIO()
         mask_image.save(output, format="PNG")
         mask_bytes = output.getvalue()
         mask_path = _storage(request).save(
-            f"{user.id}/{uuid.uuid4()}.png",
+            f"{user.id}/masks/{uuid.uuid4().hex}",
             mask_bytes,
         )
 
     latency_ms = round((time.perf_counter() - started) * 1000)
     image_path = _storage(request).save(
-        f"{user.id}/{uuid.uuid4()}.jpg",
+        f"{user.id}/scans/{uuid.uuid4().hex}",
         sanitized,
     )
+    storage_type = "cloudinary" if _storage(request).__class__.__name__ == "CloudinaryScanStorage" else "local"
+    image_url = _storage(request).url(image_path) if storage_type == "cloudinary" else None
+    mask_url = _storage(request).url(mask_path) if mask_path and storage_type == "cloudinary" else None
     scan = Scan(
         user_id=user.id,
         client_id=None,
@@ -134,8 +139,10 @@ def create_scan(
         top3=top3,
         unsure=unsure,
         lesion_area_frac=lesion_area_frac,
-        image_path=image_path,
-        mask_path=mask_path,
+        image_path=image_path if storage_type == "local" else None,
+        mask_path=mask_path if storage_type == "local" else None,
+        image_url=image_url,
+        mask_url=mask_url,
         latency_ms=latency_ms,
     )
     db.add(scan)

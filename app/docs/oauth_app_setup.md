@@ -11,8 +11,10 @@
 - `EXPO_PUBLIC_GOOGLE_IOS_REVERSED_CLIENT_ID`: iOS reversed client ID used by the native
   Google plugin.
 - `EXPO_PUBLIC_FACEBOOK_APP_ID`: public Facebook application ID.
+- `EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN`: Meta client token used by the native Facebook SDK config plugin.
 
-Never put a Facebook app secret or backend secret in `EXPO_PUBLIC_*` variables.
+Never put a Facebook app secret or backend secret in `EXPO_PUBLIC_*` variables. The Facebook client
+token is public app configuration, not the app secret.
 
 ## Google
 
@@ -28,19 +30,31 @@ Configure one web OAuth client and, for native builds, Android and iOS clients.
   `EXPO_PUBLIC_GOOGLE_IOS_REVERSED_CLIENT_ID`.
 - Set all public client IDs in the app and include all accepted IDs in backend
   `GOOGLE_CLIENT_IDS`.
+- Configure `GOOGLE_CLIENT_SECRET` on the backend for the same Web OAuth client. Keep it in the
+  backend environment only; the browser sends its PKCE code and verifier to the backend exchange
+  endpoint, which redeems the code and validates the returned ID token.
 
-Native sign-in uses `react-native-nitro-google-signin` and requires a development build.
-Web sign-in uses `expo-auth-session`.
+Native sign-in uses `@react-native-google-signin/google-signin` and requires a development build.
+Web sign-in uses authorization code with PKCE through `expo-auth-session`.
 
 ## Facebook
 
 - Set `EXPO_PUBLIC_FACEBOOK_APP_ID` to the public app ID used by backend `FACEBOOK_APP_ID`.
+- Set `EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN` to the Meta client token from the app's advanced settings.
 - Android: configure the package name and key hashes in Meta's Android settings.
 - iOS: configure the bundle identifier and `fb<APP_ID>` URL scheme.
 - Web: configure the Expo web redirect origin in Meta's valid OAuth redirect URIs.
 
 Native sign-in uses `react-native-fbsdk-next` and requires a development build.
+The Expo config plugin enables native SDK auto-initialization; rebuild the development app after
+changing Facebook plugin settings.
 Web sign-in uses `expo-auth-session`.
+
+## Web refresh cookies
+
+Set `FRONTEND_URL` and `CORS_ORIGINS` on the backend to explicit web origins. Do not use `*` with
+credentialed CORS. Production cookie sessions use `Secure`, `HttpOnly`, `SameSite=None`, and the
+`/auth` path; browser refresh and logout requests also require a matching `Origin` header.
 
 ## Deep links
 

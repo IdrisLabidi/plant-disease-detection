@@ -1,5 +1,5 @@
 import { ApiClient } from '@/api/client';
-import { signInWithProvider } from './registry';
+import { signInWithProvider } from './registry.web';
 import { SocialLoginCancelledError } from './types';
 
 describe('fake social providers', () => {

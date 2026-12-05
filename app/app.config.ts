@@ -1,16 +1,30 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
 export default ({ config }: ConfigContext): ExpoConfig => {
+  const facebookPlugin =
+    process.env.EXPO_PUBLIC_FACEBOOK_APP_ID
+      ? [
+          'react-native-fbsdk-next',
+          {
+            appID: process.env.EXPO_PUBLIC_FACEBOOK_APP_ID,
+            clientToken: process.env.EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN,
+            displayName: 'FloraScan',
+            scheme: `fb${process.env.EXPO_PUBLIC_FACEBOOK_APP_ID}`,
+            isAutoInitEnabled: true,
+          },
+        ]
+      : undefined;
   const plugins: ExpoConfig['plugins'] = [
     'expo-router',
     'expo-web-browser',
     'expo-secure-store',
     'expo-sqlite',
+    ...(facebookPlugin ? [facebookPlugin as NonNullable<ExpoConfig['plugins']>[number]] : []),
   ];
 
   return {
     ...config,
-    name: 'Plant Disease',
+    name: 'FloraScan',
     slug: 'plant-disease',
     scheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? 'plant-disease',
     extra: {
@@ -19,6 +33,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       googleAndroidClientId: process.env.EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID,
       googleIosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
       facebookAppId: process.env.EXPO_PUBLIC_FACEBOOK_APP_ID,
+      facebookClientToken: process.env.EXPO_PUBLIC_FACEBOOK_CLIENT_TOKEN,
       appScheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? 'plant-disease',
       mock: process.env.EXPO_PUBLIC_MOCK === '1',
     },

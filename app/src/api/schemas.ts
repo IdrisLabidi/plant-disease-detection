@@ -10,7 +10,7 @@ export const userSchema = z.object({
 
 export const tokenResponseSchema = z.object({
   access_token: z.string(),
-  refresh_token: z.string(),
+  refresh_token: z.string().optional(),
   token_type: z.string().optional(),
   expires_in: z.number(),
   user: userSchema,
