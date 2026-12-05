@@ -24,7 +24,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   return {
     ...config,
-    name: 'Plant Disease',
+    name: 'FloraScan',
     slug: 'plant-disease',
     scheme: process.env.EXPO_PUBLIC_APP_SCHEME ?? 'plant-disease',
     extra: {
