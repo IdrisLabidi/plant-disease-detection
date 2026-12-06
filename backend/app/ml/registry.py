@@ -44,12 +44,13 @@ class ModelRegistry:
         if card_file.exists():
             self.cards = yaml.safe_load(card_file.read_text()) or {}
 
-        aliases = {
+        aliases: dict[str, tuple[str, str | None]] = {
             "resnet50": ("classifier_resnet50", "segmenter_resnet50"),
             "mobilenet": (
                 "classifier_mobilenet_v3",
                 "segmenter_mobilenet_v3",
             ),
+            "convnext": ("classifier_convnext", None),
         }
         for public_name, (classifier_card, segmenter_card) in aliases.items():
             classifier = self.cards.get(classifier_card)
@@ -57,7 +58,7 @@ class ModelRegistry:
                 model = self._load_public_model(public_name, classifier_card, classifier)
                 if model:
                     self.classifiers[public_name] = model
-            segmenter = self.cards.get(segmenter_card)
+            segmenter = self.cards.get(segmenter_card) if segmenter_card else None
             if segmenter:
                 model = self._load_public_model(public_name, segmenter_card, segmenter, segmenter=True)
                 if model:
@@ -158,13 +159,19 @@ class ModelRegistry:
         return model
 
     def get_card(self, public_name: str, segmenter: bool = False) -> ModelCard | None:
-        if public_name == "mobilenet":
-            classifier_key = "classifier_mobilenet_v3:classifier"
-            segmenter_key = "segmenter_mobilenet_v3:segmenter"
-        else:
-            classifier_key = "classifier_resnet50:classifier"
-            segmenter_key = "segmenter_resnet50:segmenter"
-        return self.metadata.get(segmenter_key if segmenter else classifier_key)
+        card_names = {
+            "resnet50": ("classifier_resnet50", "segmenter_resnet50"),
+            "mobilenet": ("classifier_mobilenet_v3", "segmenter_mobilenet_v3"),
+            "convnext": ("classifier_convnext", None),
+        }
+        names = card_names.get(public_name)
+        if names is None:
+            return None
+        card_name = names[1] if segmenter else names[0]
+        if card_name is None:
+            return None
+        key = f"{card_name}:{'segmenter' if segmenter else 'classifier'}"
+        return self.metadata.get(key)
 
     def is_loaded(self) -> bool:
         return bool(self.classifiers)

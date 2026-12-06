@@ -33,6 +33,14 @@ uv sync --no-install-project
 cp backend/.env.example backend/.env
 ```
 
+Run `uv sync --no-install-project` from the repository root; `uv` reads
+`pyproject.toml` from the current directory, so no `.` argument is needed.
+In Windows PowerShell, copy the environment file with:
+
+```powershell
+Copy-Item backend\.env.example backend\.env
+```
+
 Then switch to the backend directory and activate the root virtual environment:
 
 ```bash

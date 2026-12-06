@@ -20,6 +20,16 @@ npm ci
 cp .env.example .env.local
 ```
 
+In Windows PowerShell, create the environment file with:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+`uv sync` only installs Python dependencies. The Expo base TypeScript config
+comes from the app's npm dependencies, so run `npm ci` in this directory if
+VS Code reports that `expo/tsconfig.base.json` is missing.
+
 Set `EXPO_PUBLIC_API_URL` in `.env.local` to the backend URL. For a browser on
 the same computer, `http://localhost:8000` is suitable. For a physical device,
 use the computer's LAN address instead of `localhost`.

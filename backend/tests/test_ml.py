@@ -110,6 +110,33 @@ def test_versioned_classifiers_and_segmenters_layout(tmp_path):
     assert seg_card.input_size == (512, 512)
 
 
+def test_convnext_classifier_alias_without_segmenter(tmp_path):
+    model_path = tmp_path / "classifier_convnext.pt"
+    torch.jit.trace(DummyClassifier(), torch.zeros((1, 3, 224, 224))).save(str(model_path))
+    (tmp_path / "model_cards.yaml").write_text(
+        yaml.safe_dump(
+            {
+                "classifier_convnext": {
+                    "version": "test",
+                    "input": {
+                        "size": [224, 224],
+                        "mean": [0.485, 0.456, 0.406],
+                        "std": [0.229, 0.224, 0.225],
+                    },
+                    "output": {"softmax_inside_model": False},
+                }
+            }
+        )
+    )
+
+    registry = ModelRegistry(str(tmp_path))
+    registry.load()
+
+    assert "convnext" in registry.classifiers
+    assert registry.get_card("convnext") is not None
+    assert registry.get_card("convnext", segmenter=True) is None
+
+
 def test_segment_outputs_transparent_rgba_mask():
     class HalfMaskSegmenter(torch.nn.Module):
         def forward(self, value):
