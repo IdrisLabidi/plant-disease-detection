@@ -66,7 +66,7 @@ def create_scan(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
-    if model not in {"resnet50", "mobilenet"}:
+    if model not in {"resnet50", "mobilenet", "convnext"}:
         raise HTTPException(status_code=422, detail="Unknown model")
     content = file.file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     if len(content) > get_settings().max_upload_mb * 1024 * 1024:
