@@ -1,12 +1,12 @@
 import { z } from 'zod';
 
 import type { ApiClient } from '@/api/client';
-import type { Inferencer, ModelName, ScanResult } from './types';
+import { MODEL_NAMES, type Inferencer, type ModelName, type ScanResult } from './types';
 
 const serverScanSchema = z.object({
   id: z.string(),
   source: z.enum(['server', 'device']),
-  model_name: z.enum(['resnet50', 'mobilenet']),
+  model_name: z.enum(MODEL_NAMES),
   model_version: z.string(),
   top3: z.array(
     z.object({

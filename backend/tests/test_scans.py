@@ -139,6 +139,26 @@ def test_list_models_includes_classifiers_and_segmenters():
         models = response.json()["models"]
         assert {(m["name"], m["task"]) for m in models} >= {
             ("resnet50", "classifier"),
+            ("convnext_plantvillage", "classifier"),
+            ("convnext_plantdoc", "classifier"),
             ("resnet50", "segmenter"),
             ("mobilenet", "segmenter"),
         }
+
+
+def test_cloudinary_storage_uses_posix_public_id(monkeypatch):
+    import cloudinary.uploader
+    from app.storage import CloudinaryScanStorage
+
+    captured: dict[str, object] = {}
+
+    def fake_upload(_stream, **kwargs):
+        captured.update(kwargs)
+        return {"public_id": kwargs["public_id"]}
+
+    monkeypatch.setattr(cloudinary.uploader, "upload", fake_upload)
+    storage = CloudinaryScanStorage("demo-cloud", "demo-key", "demo-secret")
+    public_id = storage.save("1741de40-469c-452b-b721-2de844618e63/scans/abc123", b"bytes")
+
+    assert public_id == "1741de40-469c-452b-b721-2de844618e63/scans/abc123"
+    assert "\\" not in str(captured["public_id"])

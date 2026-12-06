@@ -6,12 +6,12 @@ import { z } from 'zod';
 import { getAdvice } from '@/content/advice';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
-import type { ScanResult } from '@/inference/types';
+import { formatModelLabel, MODEL_NAMES, type ScanResult } from '@/inference/types';
 import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const deviceResultSchema = z.object({
   source: z.literal('device'),
-  modelName: z.enum(['resnet50', 'mobilenet']),
+  modelName: z.enum(MODEL_NAMES),
   modelVersion: z.string(),
   top3: z.array(z.object({ className: z.string(), probability: z.number() })),
   unsure: z.boolean(),
@@ -192,7 +192,7 @@ export default function ScanResultScreen() {
           ))}
         </View>
         <Text style={styles.meta}>
-          Engine: {result.source} • Model: {result.model_name} • Version: {result.model_version} • Latency: {result.latency_ms ?? 0} ms
+          Engine: {result.source} • Model: {formatModelLabel(result.model_name)} • Version: {result.model_version} • Latency: {result.latency_ms ?? 0} ms
         </Text>
         <Text style={styles.disclaimer}>
           This app does not replace an agronomist or professional diagnosis.

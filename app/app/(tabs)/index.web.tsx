@@ -3,10 +3,13 @@ import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import {
   faCamera,
+  faCircleCheck,
   faCloudArrowUp,
   faImages,
   faLeaf,
+  faMicroscope,
   faMobileScreenButton,
+  faSun,
   faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
@@ -15,7 +18,13 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, View } fro
 
 import { useAuth } from '@/auth/AuthProvider';
 import { getConfiguredInferencer } from '@/inference';
-import type { ModelName } from '@/inference/types';
+import {
+  CONVNEXT_ENVIRONMENTS,
+  isConvnextModel,
+  type ConvnextVariant,
+  type ModelFamily,
+  type ModelName,
+} from '@/inference/types';
 import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 type ScanMode = 'auto' | 'server' | 'device';
@@ -26,6 +35,7 @@ export default function ScanScreen() {
   const theme = useTheme();
   const [mode, setMode] = useState<ScanMode>('server');
   const [model, setModel] = useState<ModelName>('resnet50');
+  const [convnextVariant, setConvnextVariant] = useState<ConvnextVariant>('convnext_plantvillage');
   const [segment, setSegment] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -111,6 +121,62 @@ export default function ScanScreen() {
       },
       chipText: { color: current.colors.text, fontWeight: '600' },
       chipTextActive: { color: current.colors.primary, fontWeight: '800' },
+      subSection: {
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor: current.colors.subtleBorder,
+        backgroundColor: current.colors.background,
+        padding: 14,
+        gap: 10,
+      },
+      subHeader: { gap: 2 },
+      subTitle: { color: current.colors.text, fontWeight: '700', fontSize: 14 },
+      subHint: { color: current.colors.mutedText, fontSize: 12 },
+      envRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+      envCard: {
+        flex: 1,
+        minWidth: 240,
+        borderRadius: 12,
+        borderWidth: 1.5,
+        borderColor: current.colors.border,
+        backgroundColor: current.colors.surface,
+        padding: 14,
+        gap: 8,
+      },
+      envCardActive: {
+        backgroundColor: current.colors.primarySoft,
+        borderColor: current.colors.primary,
+      },
+      envTopRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+      },
+      envBadge: {
+        alignSelf: 'flex-start',
+        borderRadius: 999,
+        paddingHorizontal: 9,
+        paddingVertical: 3,
+        backgroundColor: current.colors.background,
+        borderWidth: 1,
+        borderColor: current.colors.subtleBorder,
+      },
+      envBadgeActive: {
+        backgroundColor: current.colors.surface,
+        borderColor: current.colors.primary,
+      },
+      envBadgeText: {
+        color: current.colors.mutedText,
+        fontSize: 10,
+        fontWeight: '800',
+        letterSpacing: 0.4,
+      },
+      envBadgeTextActive: { color: current.colors.primary },
+      envTitleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+      envTitle: { color: current.colors.text, fontWeight: '700', fontSize: 15 },
+      envTitleActive: { color: current.colors.primary, fontWeight: '800' },
+      envDescription: { color: current.colors.mutedText, fontSize: 12.5, lineHeight: 18 },
       button: {
         minHeight: 48,
         borderRadius: 12,
@@ -167,6 +233,23 @@ export default function ScanScreen() {
   const chooseMode = (next: ScanMode) => {
     setMode(next);
     if (next === 'device') setModel('mobilenet');
+  };
+
+  const activeFamily: ModelFamily = isConvnextModel(model) ? 'convnext' : model;
+
+  const chooseFamily = (family: ModelFamily) => {
+    if (family !== 'mobilenet' && mode === 'device') setMode('server');
+    if (family === 'convnext') {
+      setModel(convnextVariant);
+    } else {
+      setModel(family);
+    }
+  };
+
+  const chooseConvnextVariant = (variant: ConvnextVariant) => {
+    if (mode === 'device') setMode('server');
+    setConvnextVariant(variant);
+    setModel(variant);
   };
 
   const prepareImage = async (uri: string, width: number, height: number) => {
@@ -297,19 +380,74 @@ export default function ScanScreen() {
         <View style={styles.section}>
           <Text style={styles.label}>Model</Text>
           <View style={styles.row}>
-            {(['resnet50', 'mobilenet'] as const).map((value) => (
+            {(['resnet50', 'mobilenet', 'convnext'] as const).map((value) => (
               <Pressable
                 accessibilityRole="button"
                 key={value}
-                onPress={() => setModel(value)}
-                style={[styles.chip, model === value && styles.chipActive]}
+                onPress={() => chooseFamily(value)}
+                style={[styles.chip, activeFamily === value && styles.chipActive]}
               >
-                <Text style={model === value ? styles.chipTextActive : styles.chipText}>
-                  {value === 'resnet50' ? 'ResNet 50' : 'MobileNet'}
+                <Text style={activeFamily === value ? styles.chipTextActive : styles.chipText}>
+                  {value === 'resnet50'
+                    ? 'ResNet 50'
+                    : value === 'mobilenet'
+                      ? 'MobileNet'
+                      : 'ConvNeXt'}
                 </Text>
               </Pressable>
             ))}
           </View>
+          {activeFamily === 'convnext' ? (
+            <View style={styles.subSection}>
+              <View style={styles.subHeader}>
+                <Text style={styles.subTitle}>Photo environment</Text>
+                <Text style={styles.subHint}>
+                  Pick the ConvNeXt specialist best suited to how your photo was captured.
+                </Text>
+              </View>
+              <View style={styles.envRow}>
+                {CONVNEXT_ENVIRONMENTS.map((option) => {
+                  const selected = model === option.value;
+                  return (
+                    <Pressable
+                      accessibilityRole="button"
+                      key={option.value}
+                      onPress={() => chooseConvnextVariant(option.value)}
+                      style={[styles.envCard, selected && styles.envCardActive]}
+                    >
+                      <View style={styles.envTopRow}>
+                        <View style={[styles.envBadge, selected && styles.envBadgeActive]}>
+                          <Text
+                            style={[styles.envBadgeText, selected && styles.envBadgeTextActive]}
+                          >
+                            {option.badge}
+                          </Text>
+                        </View>
+                        {selected ? (
+                          <FontAwesomeIcon
+                            icon={faCircleCheck}
+                            size={16}
+                            color={theme.colors.primary}
+                          />
+                        ) : null}
+                      </View>
+                      <View style={styles.envTitleRow}>
+                        <FontAwesomeIcon
+                          icon={option.value === 'convnext_plantvillage' ? faMicroscope : faSun}
+                          size={14}
+                          color={selected ? theme.colors.primary : theme.colors.mutedText}
+                        />
+                        <Text style={[styles.envTitle, selected && styles.envTitleActive]}>
+                          {option.title}
+                        </Text>
+                      </View>
+                      <Text style={styles.envDescription}>{option.description}</Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.info}>

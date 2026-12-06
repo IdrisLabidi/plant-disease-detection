@@ -22,6 +22,14 @@ class ModelCard:
     file_hash: str
 
 
+PUBLIC_MODEL_ALIASES: dict[str, tuple[str, str | None]] = {
+    "resnet50": ("classifier_resnet50", "segmenter_resnet50"),
+    "mobilenet": ("classifier_mobilenet_v3", "segmenter_mobilenet_v3"),
+    "convnext_plantvillage": ("classifier_convnext_plantvillage", None),
+    "convnext_plantdoc": ("classifier_convnext_plantdoc", None),
+}
+
+
 class ModelRegistry:
     def __init__(self, models_dir: str):
         path = Path(models_dir)
@@ -44,22 +52,14 @@ class ModelRegistry:
         if card_file.exists():
             self.cards = yaml.safe_load(card_file.read_text()) or {}
 
-        aliases: dict[str, tuple[str, str | None]] = {
-            "resnet50": ("classifier_resnet50", "segmenter_resnet50"),
-            "mobilenet": (
-                "classifier_mobilenet_v3",
-                "segmenter_mobilenet_v3",
-            ),
-            "convnext": ("classifier_convnext", None),
-        }
-        for public_name, (classifier_card, segmenter_card) in aliases.items():
+        for public_name, (classifier_card, segmenter_card) in PUBLIC_MODEL_ALIASES.items():
             classifier = self.cards.get(classifier_card)
             if classifier:
                 model = self._load_public_model(public_name, classifier_card, classifier)
                 if model:
                     self.classifiers[public_name] = model
             segmenter = self.cards.get(segmenter_card) if segmenter_card else None
-            if segmenter:
+            if segmenter_card and segmenter:
                 model = self._load_public_model(public_name, segmenter_card, segmenter, segmenter=True)
                 if model:
                     self.segmenters[public_name] = model
@@ -159,12 +159,7 @@ class ModelRegistry:
         return model
 
     def get_card(self, public_name: str, segmenter: bool = False) -> ModelCard | None:
-        card_names = {
-            "resnet50": ("classifier_resnet50", "segmenter_resnet50"),
-            "mobilenet": ("classifier_mobilenet_v3", "segmenter_mobilenet_v3"),
-            "convnext": ("classifier_convnext", None),
-        }
-        names = card_names.get(public_name)
+        names = PUBLIC_MODEL_ALIASES.get(public_name)
         if names is None:
             return None
         card_name = names[1] if segmenter else names[0]

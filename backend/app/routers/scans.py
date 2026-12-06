@@ -22,6 +22,9 @@ from ..storage import LocalScanStorage
 router = APIRouter(prefix="/scans", tags=["scans"])
 
 
+SUPPORTED_MODELS = {"resnet50", "mobilenet", "convnext_plantvillage", "convnext_plantdoc"}
+
+
 def _storage(request: Request) -> LocalScanStorage:
     storage = getattr(request.app.state, "storage", None)
     if storage is None:
@@ -66,7 +69,7 @@ def create_scan(
     user: User = Depends(current_user),
     db: Session = Depends(get_db),
 ):
-    if model not in {"resnet50", "mobilenet", "convnext"}:
+    if model not in SUPPORTED_MODELS:
         raise HTTPException(status_code=422, detail="Unknown model")
     content = file.file.read(get_settings().max_upload_mb * 1024 * 1024 + 1)
     if len(content) > get_settings().max_upload_mb * 1024 * 1024:
@@ -181,7 +184,7 @@ async def ingest_scan(
 
     if not isinstance(client_id, str) or not client_id:
         raise HTTPException(status_code=422, detail="client_id is required")
-    if model_name not in {"resnet50", "mobilenet"}:
+    if model_name not in SUPPORTED_MODELS:
         raise HTTPException(status_code=422, detail="Unknown model")
     if not isinstance(result, dict):
         raise HTTPException(status_code=422, detail="Invalid result")

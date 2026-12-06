@@ -71,8 +71,8 @@ class CloudinaryScanStorage:
         if safe_key.is_absolute() or ".." in safe_key.parts:
             raise ValueError("Invalid storage key")
 
-        # Upload the file to Cloudinary
-        result = cloudinary.uploader.upload(BytesIO(content), public_id=str(safe_key), overwrite=True)
+        # Upload the file to Cloudinary (always use POSIX forward slashes on Windows)
+        result = cloudinary.uploader.upload(BytesIO(content), public_id=safe_key.as_posix(), overwrite=True)
         return result['public_id']
 
     def read(self, path: str) -> bytes:
