@@ -1,0 +1,9 @@
+data/
+inference_output/
+models/
+classifier_output/
+!models/model_cards.yaml
+*.zip
+kaggle.json
+.env
+__pycache__/
