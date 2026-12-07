@@ -62,10 +62,15 @@ export class ApiClient {
     return parsed;
   }
 
-  async request<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {
+  private async executeWithAuth(
+    path: string,
+    init: RequestInit,
+    authenticated: boolean,
+    defaultAccept: string,
+  ): Promise<Response> {
     const execute = async (retryUnauthorized: boolean): Promise<Response> => {
       const headers = new Headers(init.headers);
-      if (!headers.has('Accept')) headers.set('Accept', 'application/json');
+      if (!headers.has('Accept')) headers.set('Accept', defaultAccept);
       if (this.options.refreshTokenMode === 'cookie') headers.set('X-Client-Platform', 'web');
       const accessToken = this.options.getAccessToken();
       if (authenticated && accessToken) {
@@ -83,7 +88,20 @@ export class ApiClient {
       return response;
     };
 
-    const response = await execute(true);
+    return execute(true);
+  }
+
+  private async parseErrorMessage(response: Response, fallback: string): Promise<string> {
+    let message = fallback;
+    try {
+      const body = await response.json();
+      if (typeof body?.detail === 'string') message = body.detail;
+    } catch {}
+    return message;
+  }
+
+  async request<T>(path: string, init: RequestInit = {}, authenticated = true): Promise<T> {
+    const response = await this.executeWithAuth(path, init, authenticated, 'application/json');
     const contentType = response.headers.get('content-type') ?? '';
     if (contentType.includes('text/html')) {
       throw new ApiError(
@@ -92,34 +110,33 @@ export class ApiClient {
       );
     }
     if (!response.ok) {
-      let message = 'Request failed';
-      try {
-        const body = await response.json();
-        if (typeof body?.detail === 'string') message = body.detail;
-      } catch {}
-      throw new ApiError(response.status, message);
+      throw new ApiError(response.status, await this.parseErrorMessage(response, 'Request failed'));
     }
     if (response.status === 204) return undefined as T;
     return response.json() as Promise<T>;
   }
 
+  async requestStream(
+    path: string,
+    init: RequestInit = {},
+    authenticated = true,
+  ): Promise<Response> {
+    const response = await this.executeWithAuth(path, init, authenticated, 'text/event-stream');
+    const contentType = response.headers.get('content-type') ?? '';
+    if (contentType.includes('text/html')) {
+      throw new ApiError(
+        response.status,
+        'API URL is not returning a stream. Verify EXPO_PUBLIC_API_URL points to the FastAPI server.',
+      );
+    }
+    if (!response.ok) {
+      throw new ApiError(response.status, await this.parseErrorMessage(response, 'Request failed'));
+    }
+    return response;
+  }
+
   async requestBinary(path: string): Promise<ArrayBuffer> {
-    const execute = async (retryUnauthorized: boolean): Promise<Response> => {
-      const headers = new Headers({ Accept: 'image/png,image/jpeg,*/*' });
-      if (this.options.refreshTokenMode === 'cookie') headers.set('X-Client-Platform', 'web');
-      const accessToken = this.options.getAccessToken();
-      if (accessToken) headers.set('Authorization', `Bearer ${accessToken}`);
-      const response = await fetch(`${this.options.baseUrl}${path}`, {
-        headers,
-        ...(this.options.refreshTokenMode === 'cookie' ? { credentials: 'include' } : {}),
-      });
-      if (response.status === 401 && retryUnauthorized) {
-        await this.refresh();
-        return execute(false);
-      }
-      return response;
-    };
-    const response = await execute(true);
+    const response = await this.executeWithAuth(path, {}, true, 'image/png,image/jpeg,*/*');
     if (!response.ok) throw new ApiError(response.status, 'Unable to load scan image');
     return response.arrayBuffer();
   }
