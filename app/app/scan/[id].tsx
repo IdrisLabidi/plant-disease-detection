@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { getAdvice } from '@/content/advice';
+import { getClassDisplayName } from '@/content/classNames';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
 import { formatModelLabel, MODEL_NAMES, type ScanResult } from '@/inference/types';
@@ -157,7 +158,7 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
           <View key={item.class_name} style={styles.prediction}>
             <View style={styles.predictionLabel}>
               <Text style={styles.predictionName}>
-                {index + 1}. {item.class_name}
+                {index + 1}. {getClassDisplayName(item.class_name)}
               </Text>
               <Text>{Math.round(item.probability * 100)}%</Text>
             </View>

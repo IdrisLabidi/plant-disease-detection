@@ -62,11 +62,9 @@ export default function NewChat() {
         minWidth: 0,
       },
       title: {
-        fontSize: current.typography.title,
-        lineHeight: 30,
-        fontWeight: '800',
-        letterSpacing: -0.6,
-        color: current.colors.text,
+        fontSize: theme.typography.display, 
+        fontWeight: '700', 
+        color: theme.colors.text
       },
       subtitle: {
         color: current.colors.mutedText,
@@ -179,9 +177,6 @@ export default function NewChat() {
           <View style={styles.headerCopy}>
             <Text accessibilityRole="header" style={styles.title}>
               Agronomy Chat
-            </Text>
-            <Text style={styles.subtitle}>
-              Ask about symptoms, prevention, and crop care.
             </Text>
           </View>
           <Pressable

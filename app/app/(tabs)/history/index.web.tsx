@@ -1,18 +1,13 @@
 import { useRouter } from 'expo-router';
-import {
-  faArrowUpRightFromSquare,
-  faCircleExclamation,
-  faLeaf,
-  faTrashCan,
-} from '@fortawesome/free-solid-svg-icons';
+import { faCircleExclamation, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
-import { formatModelLabel } from '@/inference/types';
+import { getClassDisplayName } from '@/content/classNames';
 import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
@@ -62,15 +57,13 @@ export default function HistoryScreen() {
         borderRadius: 16,
         backgroundColor: theme.colors.surface,
       },
-      leafMark: {
-        width: 48,
-        height: 48,
-        borderRadius: 15,
-        backgroundColor: theme.colors.primarySoft,
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
       content: { flex: 1, minWidth: 0, gap: 5, minHeight: 44, justifyContent: 'center' },
+      thumbnail: {
+        width: 52,
+        height: 52,
+        borderRadius: 12,
+        backgroundColor: theme.colors.imagePlaceholder,
+      },
       name: { fontSize: 16, fontWeight: '800' },
       details: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
       badge: {
@@ -84,14 +77,6 @@ export default function HistoryScreen() {
       },
       meta: { color: theme.colors.mutedText, fontSize: 12 },
       actions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-      open: {
-        width: 38,
-        height: 38,
-        borderRadius: 11,
-        backgroundColor: theme.colors.primarySoft,
-        alignItems: 'center',
-        justifyContent: 'center',
-      },
       delete: {
         width: 38,
         height: 38,
@@ -198,34 +183,21 @@ export default function HistoryScreen() {
         onEndReachedThreshold={0.5}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <View style={styles.leafMark}>
-              <FontAwesomeIcon icon={faLeaf} size={18} color={theme.colors.primary} />
-            </View>
+            {item.image_url ? (
+              <Image accessibilityLabel="Scanned plant" resizeMode="cover" source={{ uri: item.image_url }} style={styles.thumbnail} />
+            ) : (
+              <View accessibilityLabel="Scan image unavailable" style={styles.thumbnail} />
+            )}
             <Pressable accessibilityRole="button" onPress={() => open(item)} style={styles.content}>
               <Text numberOfLines={1} style={styles.name}>
-                {item.top_class.replaceAll('___', ' · ').replaceAll('_', ' ')}
+                {getClassDisplayName(item.top_class)}
               </Text>
               <View style={styles.details}>
                 <Text style={styles.badge}>{Math.round(item.confidence * 100)}% confidence</Text>
-                <Text style={styles.meta}>
-                  {item.source === 'server' ? 'Server' : 'On device'} · {formatModelLabel(item.model_name)}
-                </Text>
                 <Text style={styles.meta}>{new Date(item.created_at).toLocaleString()}</Text>
               </View>
             </Pressable>
             <View style={styles.actions}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Open scan"
-                onPress={() => open(item)}
-                style={styles.open}
-              >
-                <FontAwesomeIcon
-                  icon={faArrowUpRightFromSquare}
-                  size={14}
-                  color={theme.colors.primary}
-                />
-              </Pressable>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Delete scan"

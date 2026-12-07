@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
+import { faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
-import { formatModelLabel } from '@/inference/types';
+import { getClassDisplayName } from '@/content/classNames';
 import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
@@ -35,20 +37,31 @@ export default function HistoryScreen() {
     title: { fontSize: theme.typography.display, fontWeight: '700', marginBottom: theme.spacing.md },
     list: { gap: theme.spacing.sm, paddingBottom: theme.spacing.lg },
     card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.md,
+      padding: theme.spacing.md,
       borderWidth: 1,
       borderColor: theme.colors.subtleBorder,
       borderRadius: theme.radius.md,
       backgroundColor: theme.colors.surface,
-      overflow: 'hidden',
     },
-    content: { padding: 14, gap: theme.spacing.xs, minHeight: 44 },
+    content: { flex: 1, gap: theme.spacing.xs, minHeight: 44, justifyContent: 'center' },
+    thumbnail: {
+      width: 52,
+      height: 52,
+      borderRadius: theme.radius.sm,
+      backgroundColor: theme.colors.imagePlaceholder,
+    },
     name: { fontSize: theme.typography.heading, fontWeight: '700' },
     delete: {
+      minWidth: 44,
       minHeight: 44,
+      paddingHorizontal: theme.spacing.sm,
+      borderRadius: theme.radius.sm,
       alignItems: 'center',
       justifyContent: 'center',
-      borderTopWidth: 1,
-      borderTopColor: theme.colors.dangerSoft,
+      backgroundColor: theme.colors.dangerSoft,
     },
     deleteText: { color: theme.colors.danger, fontWeight: '700' },
     error: { color: theme.colors.danger, marginBottom: theme.spacing.sm },
@@ -118,21 +131,24 @@ export default function HistoryScreen() {
         onEndReachedThreshold={0.5}
         renderItem={({ item }) => (
           <View style={styles.card}>
+            {item.image_url ? (
+              <Image accessibilityLabel="Scanned plant" resizeMode="cover" source={{ uri: item.image_url }} style={styles.thumbnail} />
+            ) : (
+              <View accessibilityLabel="Scan image unavailable" style={styles.thumbnail} />
+            )}
             <Pressable accessibilityRole="button" onPress={() => open(item)} style={styles.content}>
-              <Text style={styles.name}>{item.top_class}</Text>
-              <Text>{Math.round(item.confidence * 100)}% confidence</Text>
+              <Text style={styles.name}>{getClassDisplayName(item.top_class)}</Text>
               <Text>
-                {item.source === 'server' ? 'Server' : 'Device'} • {formatModelLabel(item.model_name)} •{' '}
-                {item.model_version}
+                {Math.round(item.confidence * 100)}% confidence · {new Date(item.created_at).toLocaleString()}
               </Text>
-              <Text>{new Date(item.created_at).toLocaleString()}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Delete scan"
               onPress={() => void remove(item.id)}
               style={styles.delete}
             >
-              <Text style={styles.deleteText}>Delete</Text>
+              <FontAwesomeIcon icon={faTrashCan} size={14} color={styles.deleteText.color} />
             </Pressable>
           </View>
         )}
