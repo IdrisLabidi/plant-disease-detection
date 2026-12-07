@@ -79,7 +79,7 @@ dependencies = [
     "pygments==2.21.0",
     "pyjwt==2.10.1",
     "pyparsing==3.3.3",
-    "pytest==9.2.0",
+    "pytest>=8.4.1",
     "python-dateutil==2.9.0.post0",
     "python-multipart==0.0.20",
     "pywavelets==1.10.0",
@@ -100,4 +100,10 @@ dependencies = [
     "uvicorn[standard]==0.35.0",
     "xxhash==4.0.1",
     "yarl==1.25.1",
+]
+
+[tool.uv]
+required-environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+    "sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
