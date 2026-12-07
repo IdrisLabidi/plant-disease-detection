@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
+import { formatModelLabel } from '@/inference/types';
 import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
@@ -88,7 +89,7 @@ export default function HistoryScreen() {
 
   const open = (item: HistoryItem) => {
     router.push({
-      pathname: '/scan/[id]',
+      pathname: '/(tabs)/history/[id]',
       params: { id: item.id },
     });
   };
@@ -121,7 +122,7 @@ export default function HistoryScreen() {
               <Text style={styles.name}>{item.top_class}</Text>
               <Text>{Math.round(item.confidence * 100)}% confidence</Text>
               <Text>
-                {item.source === 'server' ? 'Server' : 'Device'} • {item.model_name} •{' '}
+                {item.source === 'server' ? 'Server' : 'Device'} • {formatModelLabel(item.model_name)} •{' '}
                 {item.model_version}
               </Text>
               <Text>{new Date(item.created_at).toLocaleString()}</Text>

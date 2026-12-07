@@ -3,7 +3,9 @@ import {
   faArrowRightFromBracket,
   faLink,
   faLock,
+  faMoon,
   faShieldHalved,
+  faSun,
   faTriangleExclamation,
   faUserSlash,
 } from '@fortawesome/free-solid-svg-icons';
@@ -32,7 +34,8 @@ export default function SettingsScreen() {
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [loadingIdentities, setLoadingIdentities] = useState(true);
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useThemeStyles((theme) =>
     StyleSheet.create({
       page: {
@@ -54,6 +57,10 @@ export default function SettingsScreen() {
       },
       cardTitle: { fontSize: 17, fontWeight: '800' },
       cardCopy: { color: theme.colors.mutedText, lineHeight: 20, marginTop: 4 },
+      appearanceOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+      appearanceOption: { minHeight: 44, minWidth: 112, borderRadius: 10, borderWidth: 1, borderColor: theme.colors.subtleBorder, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 14 },
+      appearanceOptionActive: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
+      appearanceOptionText: { color: theme.colors.text, fontWeight: '700', fontSize: 13 },
       cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
       iconTile: {
         width: 42,
@@ -208,6 +215,33 @@ export default function SettingsScreen() {
           Account settings
         </Text>
         <Text style={styles.subtitle}>Manage sign-in methods and keep your account secure.</Text>
+      </View>
+
+      <View style={styles.card}>
+        <View>
+          <Text style={styles.cardTitle}>Appearance</Text>
+          <Text style={styles.cardCopy}>Choose light or dark mode for FoliaScan.</Text>
+        </View>
+        <View style={styles.appearanceOptions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme.mode === 'light' }}
+            onPress={() => theme.setMode('light')}
+            style={[styles.appearanceOption, theme.mode === 'light' && styles.appearanceOptionActive]}
+          >
+            <FontAwesomeIcon icon={faSun} size={14} color={theme.mode === 'light' ? colors.primary : colors.mutedText} />
+            <Text style={styles.appearanceOptionText}>Light</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme.mode === 'dark' }}
+            onPress={() => theme.setMode('dark')}
+            style={[styles.appearanceOption, theme.mode === 'dark' && styles.appearanceOptionActive]}
+          >
+            <FontAwesomeIcon icon={faMoon} size={14} color={theme.mode === 'dark' ? colors.primary : colors.mutedText} />
+            <Text style={styles.appearanceOptionText}>Dark</Text>
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.card}>

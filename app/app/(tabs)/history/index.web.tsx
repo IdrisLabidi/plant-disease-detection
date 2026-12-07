@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
+import { formatModelLabel } from '@/inference/types';
 import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
@@ -32,7 +33,7 @@ export default function HistoryScreen() {
   const [error, setError] = useState<string | null>(null);
   const styles = useThemeStyles((theme) =>
     StyleSheet.create({
-      page: { flex: 1, width: '100%', maxWidth: 1060, alignSelf: 'center', gap: theme.spacing.lg },
+      page: { flex: 1, width: '100%', maxWidth: 1060, alignSelf: 'center', gap: theme.spacing.lg, backgroundColor: theme.colors.background },
       headingRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -207,7 +208,7 @@ export default function HistoryScreen() {
               <View style={styles.details}>
                 <Text style={styles.badge}>{Math.round(item.confidence * 100)}% confidence</Text>
                 <Text style={styles.meta}>
-                  {item.source === 'server' ? 'Server' : 'On device'} · {item.model_name}
+                  {item.source === 'server' ? 'Server' : 'On device'} · {formatModelLabel(item.model_name)}
                 </Text>
                 <Text style={styles.meta}>{new Date(item.created_at).toLocaleString()}</Text>
               </View>

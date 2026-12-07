@@ -30,7 +30,7 @@ export function isConvnextModel(model: ModelName): model is ConvnextVariant {
   return model === 'convnext_plantvillage' || model === 'convnext_plantdoc';
 }
 
-export function formatModelLabel(model: ModelName): string {
+export function formatModelLabel(model: string): string {
   switch (model) {
     case 'resnet50':
       return 'ResNet 50';
@@ -40,6 +40,12 @@ export function formatModelLabel(model: ModelName): string {
       return 'ConvNeXt · Studio (38 classes)';
     case 'convnext_plantdoc':
       return 'ConvNeXt · Field (PlantDoc)';
+    case 'convnext':
+      return 'ConvNeXt';
+    default:
+      return model
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
   }
 }
 

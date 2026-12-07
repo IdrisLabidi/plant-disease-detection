@@ -20,7 +20,7 @@ const deviceResultSchema = z.object({
   latencyMs: z.number(),
 });
 
-export default function ScanResultScreen() {
+export default function ScanResultScreen(props : {isHistory?: boolean}) {
   const router = useRouter();
   const { api } = useAuth();
   const params = useLocalSearchParams<{ id: string; result?: string; imageUri?: string }>();
@@ -206,7 +206,7 @@ export default function ScanResultScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          onPress={() => router.replace('/(tabs)/index')}
+          onPress={() => router.replace('/(tabs)/scan')}
           style={styles.primary}
         >
           <Text style={styles.primaryText}>Scan another leaf</Text>

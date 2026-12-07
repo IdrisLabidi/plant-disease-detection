@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { MODEL_NAMES } from './types';
 
 export const historyItemSchema = z.object({
   id: z.string(),
   client_id: z.string().nullable(),
   created_at: z.string(),
   source: z.enum(['server', 'device']),
-  model_name: z.enum(MODEL_NAMES),
+  // Scan history can contain records created by older app or model versions.
+  model_name: z.string().min(1),
   model_version: z.string(),
   top_class: z.string(),
   confidence: z.number(),
