@@ -6,7 +6,13 @@ import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-nat
 
 import { useAuth } from '@/auth/AuthProvider';
 import { getConfiguredInferencer } from '@/inference';
-import type { ModelName } from '@/inference/types';
+import {
+  CONVNEXT_ENVIRONMENTS,
+  isConvnextModel,
+  type ConvnextVariant,
+  type ModelFamily,
+  type ModelName,
+} from '@/inference/types';
 import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 type ScanMode = 'auto' | 'server' | 'device';
@@ -16,6 +22,7 @@ export default function ScanScreen() {
   const router = useRouter();
   const [mode, setMode] = useState<ScanMode>('server');
   const [model, setModel] = useState<ModelName>('resnet50');
+  const [convnextVariant, setConvnextVariant] = useState<ConvnextVariant>('convnext_plantvillage');
   const [segment, setSegment] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,6 +45,33 @@ export default function ScanScreen() {
       justifyContent: 'center',
     },
     chipActive: { backgroundColor: current.colors.primarySoft, borderColor: current.colors.primary },
+    subSection: {
+      borderRadius: current.radius.md,
+      borderWidth: 1,
+      borderColor: current.colors.subtleBorder,
+      backgroundColor: current.colors.surface,
+      padding: current.spacing.sm,
+      gap: current.spacing.xs,
+    },
+    envCard: {
+      borderRadius: current.radius.sm,
+      borderWidth: 1,
+      borderColor: current.colors.border,
+      backgroundColor: current.colors.background,
+      padding: current.spacing.sm,
+      gap: 4,
+    },
+    envCardActive: {
+      backgroundColor: current.colors.primarySoft,
+      borderColor: current.colors.primary,
+    },
+    envBadge: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: current.colors.primary,
+    },
+    envTitle: { fontWeight: '700', color: current.colors.text },
+    envDescription: { fontSize: 12, color: current.colors.mutedText },
     button: {
       minHeight: 48,
       borderRadius: current.radius.sm,
@@ -80,6 +114,23 @@ export default function ScanScreen() {
   const chooseMode = (next: ScanMode) => {
     setMode(next);
     if (next === 'device') setModel('mobilenet');
+  };
+
+  const activeFamily: ModelFamily = isConvnextModel(model) ? 'convnext' : model;
+
+  const chooseFamily = (family: ModelFamily) => {
+    if (family !== 'mobilenet' && mode === 'device') setMode('server');
+    if (family === 'convnext') {
+      setModel(convnextVariant);
+    } else {
+      setModel(family);
+    }
+  };
+
+  const chooseConvnextVariant = (variant: ConvnextVariant) => {
+    if (mode === 'device') setMode('server');
+    setConvnextVariant(variant);
+    setModel(variant);
   };
 
   const prepareImage = async (uri: string, width: number, height: number) => {
@@ -181,17 +232,40 @@ export default function ScanScreen() {
         </View>
         <Text style={styles.label}>Model</Text>
         <View style={styles.row}>
-          {(['resnet50', 'mobilenet'] as const).map((value) => (
+          {(['resnet50', 'mobilenet', 'convnext'] as const).map((value) => (
             <Pressable
               accessibilityRole="button"
               key={value}
-              onPress={() => setModel(value)}
-              style={[styles.chip, model === value && styles.chipActive]}
+              onPress={() => chooseFamily(value)}
+              style={[styles.chip, activeFamily === value && styles.chipActive]}
             >
-              <Text>{value}</Text>
+              <Text>
+                {value === 'resnet50'
+                  ? 'ResNet 50'
+                  : value === 'mobilenet'
+                    ? 'MobileNet'
+                    : 'ConvNeXt'}
+              </Text>
             </Pressable>
           ))}
         </View>
+        {activeFamily === 'convnext' ? (
+          <View style={styles.subSection}>
+            <Text style={styles.label}>Photo environment</Text>
+            {CONVNEXT_ENVIRONMENTS.map((option) => (
+              <Pressable
+                accessibilityRole="button"
+                key={option.value}
+                onPress={() => chooseConvnextVariant(option.value)}
+                style={[styles.envCard, model === option.value && styles.envCardActive]}
+              >
+                <Text style={styles.envBadge}>{option.badge}</Text>
+                <Text style={styles.envTitle}>{option.title}</Text>
+                <Text style={styles.envDescription}>{option.description}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
         <Pressable
           accessibilityRole="button"
           onPress={() => setSegment((value) => !value)}

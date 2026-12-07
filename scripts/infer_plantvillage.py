@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Infer a PlantVillage crop/disease class with MobileNetV3 or ResNet-50 exports."""
+"""Infer a PlantVillage crop/disease class with MobileNetV3, ResNet-50, or ConvNeXt-Tiny exports."""
 
 from __future__ import annotations
 
@@ -56,9 +56,15 @@ def build_model(backbone: str, num_classes: int) -> nn.Module:
     elif backbone == "resnet50":
         model = resnet50(weights=None)
         model.fc = nn.Linear(model.fc.in_features, num_classes)
+    elif backbone == "convnext_tiny":
+        from torchvision.models import convnext_tiny
+        model = convnext_tiny(weights=None)
+        model.classifier[-1] = nn.Linear(
+            model.classifier[-1].in_features, num_classes
+        )
     else:
         raise ValueError(
-            f"Unsupported backbone {backbone!r}; use mobilenet_v3 or resnet50"
+            f"Unsupported backbone {backbone!r}; use mobilenet_v3, resnet50, or convnext_tiny"
         )
     return model
 
@@ -161,7 +167,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--backbone",
-        choices=("auto", "mobilenet_v3", "resnet50"),
+        choices=("auto", "mobilenet_v3", "resnet50", "convnext_tiny"),
         default="auto",
         help="Required for .pt/.pth unless model_config.json declares it",
     )
@@ -205,9 +211,9 @@ def main() -> None:
     backbone = args.backbone
     if backbone == "auto":
         backbone = config.get("backbone", "mobilenet_v3")
-    if backbone not in {"mobilenet_v3", "resnet50"}:
+    if backbone not in {"mobilenet_v3", "resnet50", "convnext_tiny"}:
         parser.error(
-            "--backbone must be mobilenet_v3 or resnet50, or config must specify one"
+            "--backbone must be mobilenet_v3, resnet50, or convnext_tiny, or config must specify one"
         )
 
     if not isinstance(class_names, list) or not class_names:

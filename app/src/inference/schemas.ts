@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { MODEL_NAMES } from './types';
 
 export const historyItemSchema = z.object({
   id: z.string(),
   client_id: z.string().nullable(),
   created_at: z.string(),
   source: z.enum(['server', 'device']),
-  model_name: z.enum(['resnet50', 'mobilenet']),
+  model_name: z.enum(MODEL_NAMES),
   model_version: z.string(),
   top_class: z.string(),
   confidence: z.number(),
