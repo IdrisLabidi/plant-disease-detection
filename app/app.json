@@ -26,7 +26,22 @@
       "expo-router",
       "expo-web-browser",
       "expo-secure-store",
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow FoliaScan to use your camera to photograph plant leaves.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow FoliaScan to access photos so you can scan a plant leaf.",
+          "cameraPermission": "Allow FoliaScan to use your camera to photograph plant leaves.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

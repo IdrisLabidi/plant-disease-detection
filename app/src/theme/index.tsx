@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type PropsWithChildren } from 'react';
+import { createContext, useContext, useMemo, useState, type PropsWithChildren } from 'react';
 import { StyleSheet, Text, useColorScheme, type TextProps } from 'react-native';
 
 const palette = {
@@ -48,6 +48,8 @@ export type AppTheme = {
   typography: { body: number; heading: number; title: number; display: number };
   layout: { contentMaxWidth: number; authMaxWidth: number };
 };
+export type ThemeMode = AppTheme['mode'];
+type ThemeContextValue = AppTheme & { setMode: (mode: ThemeMode) => void };
 
 function makeTheme(mode: AppTheme['mode']): AppTheme {
   return {
@@ -61,15 +63,20 @@ function makeTheme(mode: AppTheme['mode']): AppTheme {
 }
 
 const themes = { light: makeTheme('light'), dark: makeTheme('dark') } as const;
-const ThemeContext = createContext<AppTheme>(themes.light);
+const ThemeContext = createContext<ThemeContextValue>({ ...themes.light, setMode: () => undefined });
 
 export function ThemeProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme();
-  const theme = useMemo(() => themes[systemScheme === 'dark' ? 'dark' : 'light'], [systemScheme]);
+  const [modeOverride, setModeOverride] = useState<ThemeMode | null>(null);
+  const mode = modeOverride ?? (systemScheme === 'dark' ? 'dark' : 'light');
+  const theme = useMemo<ThemeContextValue>(
+    () => ({ ...themes[mode], setMode: setModeOverride }),
+    [mode],
+  );
   return <ThemeContext.Provider value={theme}>{children}</ThemeContext.Provider>;
 }
 
-export function useTheme(): AppTheme {
+export function useTheme(): ThemeContextValue {
   return useContext(ThemeContext);
 }
 

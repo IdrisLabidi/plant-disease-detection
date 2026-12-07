@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { faMoon, faSun } from '@fortawesome/free-solid-svg-icons';
+import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 
 import { useAuth } from '@/auth/AuthProvider';
 import { FacebookProvider } from '@/auth/social/facebook';
@@ -17,7 +19,8 @@ export default function SettingsScreen() {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [message, setMessage] = useState<string | null>(null);
-  const { colors } = useTheme();
+  const theme = useTheme();
+  const { colors } = theme;
   const styles = useThemeStyles((theme) => StyleSheet.create({
     page: {
       alignItems: 'center',
@@ -49,6 +52,13 @@ export default function SettingsScreen() {
       justifyContent: 'center',
     },
     buttonText: { color: theme.colors.onPrimary, fontWeight: '700' },
+    appearance: { width: '100%', gap: theme.spacing.sm, padding: theme.spacing.md, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.subtleBorder, backgroundColor: theme.colors.surface },
+    appearanceTitle: { fontSize: theme.typography.heading, fontWeight: '700', color: theme.colors.text },
+    appearanceCopy: { color: theme.colors.mutedText },
+    modeRow: { flexDirection: 'row', gap: theme.spacing.sm },
+    modeOption: { flex: 1, minHeight: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: theme.spacing.sm, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.sm, backgroundColor: theme.colors.background },
+    modeOptionActive: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
+    modeLabel: { color: theme.colors.text, fontWeight: '700' },
     danger: {
       minWidth: 220,
       minHeight: 48,
@@ -126,6 +136,30 @@ export default function SettingsScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         Settings
       </Text>
+      <View style={styles.appearance}>
+        <Text style={styles.appearanceTitle}>Appearance</Text>
+        <Text style={styles.appearanceCopy}>Choose how FoliaScan looks on this device.</Text>
+        <View style={styles.modeRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme.mode === 'light' }}
+            onPress={() => theme.setMode('light')}
+            style={[styles.modeOption, theme.mode === 'light' && styles.modeOptionActive]}
+          >
+            <FontAwesomeIcon icon={faSun} size={16} color={theme.mode === 'light' ? colors.primary : colors.mutedText} />
+            <Text style={styles.modeLabel}>Light</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityState={{ selected: theme.mode === 'dark' }}
+            onPress={() => theme.setMode('dark')}
+            style={[styles.modeOption, theme.mode === 'dark' && styles.modeOptionActive]}
+          >
+            <FontAwesomeIcon icon={faMoon} size={16} color={theme.mode === 'dark' ? colors.primary : colors.mutedText} />
+            <Text style={styles.modeLabel}>Dark</Text>
+          </Pressable>
+        </View>
+      </View>
       <Text accessibilityRole="header" style={styles.heading}>
         Linked accounts
       </Text>

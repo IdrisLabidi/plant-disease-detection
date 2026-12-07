@@ -2,10 +2,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Stack, useSegments } from 'expo-router';
 import { useNetworkState } from 'expo-network';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import * as WebBrowser from 'expo-web-browser';
+import * as ImagePicker from 'expo-image-picker';
 
 import { AuthProvider } from '@/auth/AuthProvider';
 import { ThemeProvider, useTheme } from '@/theme';
@@ -14,6 +15,23 @@ WebBrowser.maybeCompleteAuthSession();
 
 export default function RootLayout() {
   const [queryClient] = useState(() => new QueryClient());
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void (async () => {
+      try {
+        const camera = await ImagePicker.getCameraPermissionsAsync();
+        if (!camera.granted && camera.canAskAgain) {
+          await ImagePicker.requestCameraPermissionsAsync();
+        }
+        const photos = await ImagePicker.getMediaLibraryPermissionsAsync();
+        if (!photos.granted && photos.canAskAgain) {
+          await ImagePicker.requestMediaLibraryPermissionsAsync();
+        }
+      } catch (error) {
+        console.warn('Unable to request photo permissions at startup:', error);
+      }
+    })();
+  }, []);
   return (
     <SafeAreaProvider>
       <ThemeProvider>
