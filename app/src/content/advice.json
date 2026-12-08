@@ -1,110 +1,290 @@
 {
   "apple__apple_scab": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Apple scab can cause olive-colored leaf spots and premature leaf drop; a scan alone cannot confirm it.",
+    "actions": [
+      "Check several leaves for similar spots and note whether symptoms are spreading.",
+      "Ask a local extension service to confirm the diagnosis before treating."
+    ],
+    "prevention": "Remove fallen leaves at the end of the season and choose resistant varieties when planting.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Apple scab",
+        "url": "https://extension.umn.edu/plant-diseases/apple-scab"
+      }
+    ]
   },
   "apple__black_rot": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Black rot can affect apple leaves, branches, and fruit, so inspect the whole tree rather than one leaf.",
+    "actions": [
+      "Look for dead or diseased branches and shriveled fruit still on the tree.",
+      "Prune affected branches and remove mummified fruit and fallen debris."
+    ],
+    "prevention": "Keep the tree free of dead wood and old fruit, and reduce stress with appropriate care.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Black rot of apple",
+        "url": "https://extension.umn.edu/plant-diseases/black-rot-apple"
+      }
+    ]
   },
   "apple__cedar_apple_rust": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Cedar-apple rust is often a minor leaf disease and usually does not need treatment.",
+    "actions": [
+      "Check multiple leaves and look for orange-yellow spots before drawing a conclusion.",
+      "Monitor the tree; seek local advice if leaf loss is severe or the tree is declining."
+    ],
+    "prevention": "Avoid unnecessary sprays; routine monitoring is usually sufficient for home trees.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Cedar-apple rust",
+        "url": "https://extension.umn.edu/plant-diseases/cedar-apple-rust"
+      }
+    ]
   },
   "apple__healthy": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "No listed disease pattern was detected in this leaf, but one scan cannot guarantee the tree is disease-free.",
+    "actions": [
+      "Continue checking new growth and several leaves for changes.",
+      "If symptoms appear or spread, take clear photos and ask a local extension service."
+    ],
+    "prevention": "Use appropriate seasonal care and avoid applying treatments to symptom-free leaves.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Growing apples",
+        "url": "https://extension.umn.edu/fruit/growing-apples"
+      }
+    ]
   },
   "corn__gray_leaf_spot": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Gray leaf spot is favored by warm, humid conditions and can resemble other corn leaf diseases.",
+    "actions": [
+      "Check several leaves for long, rectangular lesions, especially after humid weather.",
+      "Ask a local crop advisor to confirm the disease before considering treatment."
+    ],
+    "prevention": "For future planting, use resistant hybrids and crop rotation where practical.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Gray leaf spot on corn",
+        "url": "https://extension.umn.edu/agriculture/crop-production/corn/gray-leaf-spot-on-corn"
+      }
+    ]
   },
   "corn__common_rust": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Corn leaf symptoms can overlap, so use the scan as a prompt to inspect the crop rather than as a diagnosis.",
+    "actions": [
+      "Photograph both sides of several leaves and note whether symptoms are appearing on more plants.",
+      "Consult a local extension service or crop advisor before treating."
+    ],
+    "prevention": "Choose locally suitable resistant hybrids and monitor the crop during the season.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Common rust on corn",
+        "url": "https://extension.umn.edu/corn-pest-management/common-rust-corn"
+      }
+    ]
   },
   "corn__northern_leaf_blight": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Northern leaf blight symptoms can be confused with other corn diseases; confirm the pattern across several plants.",
+    "actions": [
+      "Photograph several affected leaves and note how quickly symptoms are spreading.",
+      "Ask a local crop advisor to confirm the disease before considering treatment."
+    ],
+    "prevention": "Use locally suitable resistant hybrids and crop rotation as part of an integrated plan.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Northern corn leaf blight",
+        "url": "https://extension.umn.edu/corn-pest-management/northern-corn-leaf-blight"
+      }
+    ]
   },
   "corn__healthy": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "No listed disease pattern was detected in this leaf, but keep monitoring the crop.",
+    "actions": [
+      "Check leaves on multiple plants for new or spreading symptoms.",
+      "If symptoms develop, take clear photos and contact a local crop advisor."
+    ],
+    "prevention": "Use locally recommended hybrids and follow crop-specific seasonal guidance.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Minnesota Extension: Corn production",
+        "url": "https://extension.umn.edu/agriculture/crop-production/corn"
+      }
+    ]
   },
   "tomato__bacterial_spot": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Bacterial spot can spread in warm, wet conditions and may affect leaves and fruit.",
+    "actions": [
+      "Check multiple leaves and fruit for small dark spots before acting.",
+      "Avoid handling plants while foliage is wet and remove badly affected debris."
+    ],
+    "prevention": "Give plants space, water at the soil line, and keep foliage dry.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Bacterial diseases of tomato",
+        "url": "https://extension.umd.edu/resource/bacterial-diseases-tomato"
+      }
+    ]
   },
   "tomato__early_blight": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Early blight often starts on older, lower leaves and can cause expanding brown spots.",
+    "actions": [
+      "Check lower leaves for spots with concentric rings and watch for spread.",
+      "Remove affected leaves and plant debris; avoid wetting foliage when watering."
+    ],
+    "prevention": "Space plants for airflow, mulch to limit soil splash, and water at the base.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Early blight of tomatoes",
+        "url": "https://extension.umd.edu/resource/early-blight-tomatoes"
+      }
+    ]
   },
   "tomato__late_blight": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Late blight can progress rapidly in cool, wet weather and can affect the whole plant.",
+    "actions": [
+      "Look for dark, water-soaked lesions on leaves or stems and check for rapid spread.",
+      "Contact a local extension service promptly if late blight is suspected."
+    ],
+    "prevention": "Keep foliage dry, avoid crowding, and use locally recommended resistant varieties.",
+    "caution": "Do not compost plants confirmed to have late blight; follow local disposal guidance.",
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Late blight of tomato and potato",
+        "url": "https://extension.umd.edu/resource/late-blight-tomato-and-potato"
+      }
+    ]
   },
   "tomato__leaf_mold": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Leaf mold and other tomato leaf problems can look alike; one image is not enough to confirm the cause.",
+    "actions": [
+      "Check both sides of several leaves and note whether symptoms are spreading.",
+      "Improve airflow and avoid wetting foliage while you seek confirmation."
+    ],
+    "prevention": "Space plants well and keep leaves as dry as practical.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Key common problems of tomatoes",
+        "url": "https://extension.umd.edu/resource/key-common-problems-tomatoes"
+      }
+    ]
   },
   "tomato__septoria_leaf_spot": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Septoria leaf spot often begins on lower leaves as small gray spots with dark borders.",
+    "actions": [
+      "Check lower leaves for similar spots and watch whether they are enlarging.",
+      "Remove affected leaves and old plant debris; water at the base."
+    ],
+    "prevention": "Space plants for airflow, mulch to reduce soil splash, and keep foliage dry.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Septoria leaf spot of tomatoes",
+        "url": "https://extension.umd.edu/resource/septoria-leaf-spot-tomatoes"
+      }
+    ]
   },
   "tomato__spider_mites": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Spider mites are tiny and can cause pale stippling; similar symptoms can have other causes.",
+    "actions": [
+      "Inspect leaf undersides for moving specks or fine webbing; magnification may help.",
+      "Check several leaves and confirm mites before taking action."
+    ],
+    "prevention": "Monitor leaf undersides regularly, especially during hot, dry weather.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Mites in home gardens",
+        "url": "https://extension.umd.edu/resource/mites-home-gardens"
+      }
+    ]
   },
   "tomato__target_spot": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Target spot can resemble other tomato leaf diseases, so confirm the symptoms before acting.",
+    "actions": [
+      "Check several leaves for expanding spots and note whether lower leaves are affected first.",
+      "Improve airflow and remove fallen or clearly diseased plant debris."
+    ],
+    "prevention": "Space plants well, mulch to limit soil splash, and avoid overhead watering.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Key common problems of tomatoes",
+        "url": "https://extension.umd.edu/resource/key-common-problems-tomatoes"
+      }
+    ]
   },
   "tomato__yellow_leaf_curl_virus": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Virus symptoms can be difficult to distinguish and may include curled, distorted, or discolored leaves.",
+    "actions": [
+      "Check several leaves and plants for a consistent pattern before drawing a conclusion.",
+      "Ask a local extension service to confirm the cause before removing plants."
+    ],
+    "prevention": "Control weeds and sap-feeding insect pests around the garden.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Vegetable viruses",
+        "url": "https://extension.umd.edu/resource/viruses-vegetables"
+      }
+    ]
   },
   "tomato__mosaic_virus": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "Mosaic viruses can cause mottled or distorted leaves, but symptoms alone may not identify the virus.",
+    "actions": [
+      "Check several leaves and plants for mottling, distortion, or stunted growth.",
+      "Ask a local extension service to confirm the cause before removing plants."
+    ],
+    "prevention": "Use clean tools and healthy transplants, and control weeds and sap-feeding pests.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Vegetable viruses",
+        "url": "https://extension.umd.edu/resource/viruses-vegetables"
+      }
+    ]
   },
   "tomato__healthy": {
-    "status": "placeholder",
-    "summary": "Reviewed agronomic advice has not been provided for this result.",
-    "prevention": ["TODO: team-reviewed prevention guidance"],
-    "sources": []
+    "status": "general",
+    "summary": "No listed disease pattern was detected in this leaf, but keep monitoring the plant.",
+    "actions": [
+      "Check new growth and several leaves for changes.",
+      "If symptoms appear or spread, take clear photos and ask a local extension service."
+    ],
+    "prevention": "Give plants adequate spacing and water at the base to keep foliage dry.",
+    "caution": null,
+    "sources": [
+      {
+        "title": "University of Maryland Extension: Tomatoes",
+        "url": "https://extension.umd.edu/resource/tomatoes"
+      }
+    ]
   }
 }

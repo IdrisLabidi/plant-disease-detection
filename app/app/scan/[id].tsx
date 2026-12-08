@@ -4,6 +4,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
 import { getAdvice } from '@/content/advice';
+import { AdviceSection } from '@/components/AdviceSection';
 import { getClassDisplayName } from '@/content/classNames';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
@@ -51,8 +52,6 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
     predictionName: { flex: 1, fontWeight: '700' },
     bar: { height: 10, borderRadius: theme.radius.sm, backgroundColor: theme.colors.imagePlaceholder, overflow: 'hidden' },
     barFill: { height: '100%', backgroundColor: theme.colors.primary },
-    advice: { backgroundColor: theme.colors.surface, borderRadius: theme.radius.sm, padding: theme.spacing.md, gap: theme.spacing.xs },
-    adviceTitle: { fontSize: theme.typography.heading, fontWeight: '700' },
     meta: { color: theme.colors.mutedText },
     disclaimer: { fontWeight: '700', color: theme.colors.danger },
     button: { minHeight: 48, borderRadius: theme.radius.sm, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' },
@@ -125,7 +124,7 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
     );
   }
 
-  const advice = getAdvice(result.top3[0]?.class_name ?? '');
+  const advice = getAdvice(result.top3[0]?.class_name ?? '', result.unsure);
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.card}>
@@ -179,19 +178,7 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
             <Text>{showMask ? 'Hide mask overlay' : 'Show mask overlay'}</Text>
           </Pressable>
         ) : null}
-        <View style={styles.advice}>
-          <Text accessibilityRole="header" style={styles.adviceTitle}>
-            Advice
-          </Text>
-          {advice.status === 'placeholder' ? (
-            <Text>Neutral fallback: {advice.summary}</Text>
-          ) : (
-            <Text>{advice.summary}</Text>
-          )}
-          {advice.prevention.map((item) => (
-            <Text key={item}>• {item}</Text>
-          ))}
-        </View>
+        <AdviceSection advice={advice} />
         <Text style={styles.meta}>
           Engine: {result.source} • Model: {formatModelLabel(result.model_name)} • Version: {result.model_version} • Latency: {result.latency_ms ?? 0} ms
         </Text>
