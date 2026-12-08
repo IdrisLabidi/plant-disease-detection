@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from '@/auth/AuthProvider';
 import { getConfiguredInferencer } from '@/inference';
 import type { ModelName } from '@/inference/types';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 type ScanMode = 'server' | 'device';
@@ -80,7 +81,6 @@ export default function ScanScreen() {
     flipText: { color: '#fff', fontSize: 12, fontWeight: '700' },
     messageWrap: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: theme.spacing.xl, gap: theme.spacing.md, backgroundColor: theme.colors.background },
     message: { color: theme.colors.text, textAlign: 'center' },
-    title: { color: theme.colors.text, fontSize: theme.typography.heading, fontWeight: '700', textAlign: 'center' },
     button: { minHeight: 48, paddingHorizontal: theme.spacing.lg, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' },
     buttonText: { color: theme.colors.onPrimary, fontWeight: '700' },
     error: { position: 'absolute', top: 72, left: 16, right: 16, padding: 12, borderRadius: theme.radius.sm, color: '#fff', backgroundColor: 'rgba(150,30,30,0.88)', overflow: 'hidden' },
@@ -205,8 +205,11 @@ export default function ScanScreen() {
   if (!pendingPhoto && !cameraPermission.granted) {
     return (
       <View style={styles.messageWrap}>
-        <Text accessibilityRole="header" style={styles.title}>Camera access needed</Text>
-        <Text style={styles.message}>Allow camera access to take a clear photo of a leaf. You can still choose an image from your gallery.</Text>
+        <ScreenHeader
+          eyebrow="Camera"
+          title="Camera access needed"
+          align="center"
+        />
         <Pressable accessibilityRole="button" style={styles.button} onPress={() => void requestCameraPermission()}>
           <Text style={styles.buttonText}>Allow camera</Text>
         </Pressable>

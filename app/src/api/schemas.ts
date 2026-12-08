@@ -5,6 +5,8 @@ export const userSchema = z.object({
   email: z.string().email().nullable(),
   email_verified: z.boolean(),
   display_name: z.string().nullable(),
+  avatar_url: z.string().nullable().optional(),
+  has_password: z.boolean().optional(),
   created_at: z.string(),
 });
 

@@ -27,6 +27,14 @@ export class ApiClient {
 
   constructor(private options: ApiClientOptions) {}
 
+  imageSource(path: string): { uri: string; headers?: Record<string, string> } {
+    const accessToken = this.options.getAccessToken();
+    return {
+      uri: `${this.options.baseUrl}${path}`,
+      ...(accessToken ? { headers: { Authorization: `Bearer ${accessToken}` } } : {}),
+    };
+  }
+
   async refresh(): Promise<TokenResponse> {
     if (!this.refreshPromise) {
       this.refreshPromise = this.runRefresh();

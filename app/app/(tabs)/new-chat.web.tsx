@@ -55,11 +55,6 @@ export default function NewChat() {
         letterSpacing: -0.6,
         color: current.colors.text,
       },
-      subtitle: {
-        color: current.colors.mutedText,
-        marginTop: 4,
-        fontSize: 15,
-      },
       newChatButton: {
         minHeight: 40,
         paddingHorizontal: 14,
@@ -161,9 +156,6 @@ export default function NewChat() {
         <View style={styles.headerCopy}>
           <Text accessibilityRole="header" style={styles.title}>
             Agronomy Chat
-          </Text>
-          <Text style={styles.subtitle}>
-            Ask about symptoms, prevention, and document-backed crop guidance.
           </Text>
         </View>
         <Pressable

@@ -1,14 +1,20 @@
+import base64
+import binascii
+import uuid
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import RedirectResponse, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db import get_db
 from ..deps import current_user
+from ..ml.preprocess import UnsupportedImageFormat, sanitize_image
 from ..models import EmailToken, OAuthIdentity, RefreshToken, Scan, User
-from ..schemas import DeleteAccountRequest, MeUpdateRequest, UserResponse
+from ..schemas import AvatarUploadRequest, DeleteAccountRequest, MeUpdateRequest, UserResponse
 from ..security import verify_password
+from ..storage import CloudinaryScanStorage
 
 router = APIRouter(prefix="/me", tags=["me"])
 
@@ -27,6 +33,74 @@ def update_me(
     user.display_name = payload.display_name
     db.commit()
     db.refresh(user)
+    return user
+
+
+@router.post("/avatar", response_model=UserResponse)
+def upload_avatar(
+    payload: AvatarUploadRequest,
+    request: Request,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    try:
+        image = base64.b64decode(payload.image_base64, validate=True)
+    except (binascii.Error, ValueError):
+        raise HTTPException(status_code=400, detail="Invalid image data") from None
+    if len(image) > 2 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Profile image must be 2 MB or smaller")
+    try:
+        sanitized, _ = sanitize_image(image, max_side=512)
+    except UnsupportedImageFormat:
+        raise HTTPException(status_code=415, detail="Unsupported image type") from None
+    except OSError:
+        raise HTTPException(status_code=400, detail="Invalid image") from None
+
+    storage = getattr(request.app.state, "storage", None)
+    if storage is None:
+        raise HTTPException(status_code=503, detail="Image storage is unavailable")
+    previous_path = user.avatar_path
+    user.avatar_path = storage.save(f"{user.id}/avatars/{uuid.uuid4().hex}", sanitized)
+    db.commit()
+    db.refresh(user)
+    if previous_path:
+        storage.delete(previous_path)
+    return user
+
+
+@router.get("/avatar")
+def get_avatar(
+    request: Request,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> Response:
+    if not user.avatar_path:
+        raise HTTPException(status_code=404, detail="Profile image not found")
+    storage = getattr(request.app.state, "storage", None)
+    if storage is None:
+        raise HTTPException(status_code=503, detail="Image storage is unavailable")
+    if isinstance(storage, CloudinaryScanStorage):
+        return RedirectResponse(storage.url(user.avatar_path))
+    try:
+        image = storage.read(user.avatar_path)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Profile image not found") from None
+    return Response(content=image, media_type="image/jpeg")
+
+
+@router.delete("/avatar", response_model=UserResponse)
+def delete_avatar(
+    request: Request,
+    user: User = Depends(current_user),
+    db: Session = Depends(get_db),
+) -> User:
+    previous_path = user.avatar_path
+    user.avatar_path = None
+    db.commit()
+    db.refresh(user)
+    storage = getattr(request.app.state, "storage", None)
+    if previous_path and storage:
+        storage.delete(previous_path)
     return user
 
 
@@ -87,6 +161,7 @@ def delete_me(
     scans = db.scalars(select(Scan).where(Scan.user_id == user.id)).all()
     storage = getattr(request.app.state, "storage", None)
     if storage:
+        storage.delete(user.avatar_path)
         for scan in scans:
             storage.delete(scan.image_path)
             storage.delete(scan.mask_path)

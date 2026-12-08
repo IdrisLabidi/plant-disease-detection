@@ -46,7 +46,6 @@ export default function SettingsScreen() {
         alignSelf: 'center',
       },
       title: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6 },
-      subtitle: { color: theme.colors.mutedText, marginTop: 5 },
       card: {
         padding: 22,
         gap: theme.spacing.md,
@@ -214,7 +213,6 @@ export default function SettingsScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           Account settings
         </Text>
-        <Text style={styles.subtitle}>Manage sign-in methods and keep your account secure.</Text>
       </View>
 
       <View style={styles.card}>

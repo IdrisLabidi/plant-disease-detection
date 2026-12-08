@@ -12,6 +12,8 @@ class UserResponse(BaseModel):
     email: EmailStr | None
     email_verified: bool
     display_name: str | None
+    avatar_url: str | None = None
+    has_password: bool
     created_at: datetime
 
 
@@ -66,6 +68,10 @@ class PasswordChangeRequest(BaseModel):
 
 class MeUpdateRequest(BaseModel):
     display_name: str | None = Field(default=None, max_length=120)
+
+
+class AvatarUploadRequest(BaseModel):
+    image_base64: str = Field(min_length=1, max_length=2_800_000)
 
 
 class GoogleLoginRequest(BaseModel):

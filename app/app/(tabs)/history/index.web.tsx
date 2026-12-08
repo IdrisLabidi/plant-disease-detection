@@ -36,7 +36,6 @@ export default function HistoryScreen() {
         gap: theme.spacing.md,
       },
       title: { fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6 },
-      subtitle: { color: theme.colors.mutedText, marginTop: 5 },
       count: {
         borderRadius: theme.radius.pill,
         backgroundColor: theme.colors.primarySoft,
@@ -147,7 +146,6 @@ export default function HistoryScreen() {
           <Text accessibilityRole="header" style={styles.title}>
             Scan history
           </Text>
-          <Text style={styles.subtitle}>Your recent plant checks in one place.</Text>
         </View>
         {!loading ? (
           <Text style={styles.count}>

@@ -23,6 +23,9 @@ type AuthContextValue = {
   socialLogin: (provider: SocialProviderName) => Promise<void>;
   linkIdentity: (provider: SocialProviderName) => Promise<void>;
   unlinkIdentity: (provider: SocialProviderName) => Promise<void>;
+  updateProfile: (displayName: string | null) => Promise<void>;
+  uploadAvatar: (imageBase64: string) => Promise<void>;
+  removeAvatar: () => Promise<void>;
   changePassword: (currentPassword: string | null, newPassword: string) => Promise<void>;
   deleteAccount: (payload: {
     currentPassword?: string;
@@ -238,6 +241,41 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [api],
   );
 
+  const storeCurrentUser = useCallback(async (payload: unknown) => {
+    const currentUser = userSchema.parse(payload);
+    setUser(currentUser);
+    await setSavedUser(currentUser);
+  }, []);
+
+  const updateProfile = useCallback(
+    async (displayName: string | null) => {
+      const updatedUser = await api.request<unknown>('/me', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ display_name: displayName }),
+      });
+      await storeCurrentUser(updatedUser);
+    },
+    [api, storeCurrentUser],
+  );
+
+  const uploadAvatar = useCallback(
+    async (imageBase64: string) => {
+      const updatedUser = await api.request<unknown>('/me/avatar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image_base64: imageBase64 }),
+      });
+      await storeCurrentUser(updatedUser);
+    },
+    [api, storeCurrentUser],
+  );
+
+  const removeAvatar = useCallback(async () => {
+    const updatedUser = await api.request<unknown>('/me/avatar', { method: 'DELETE' });
+    await storeCurrentUser(updatedUser);
+  }, [api, storeCurrentUser]);
+
   const changePassword = useCallback(
     async (currentPassword: string | null, newPassword: string) => {
       await api.request('/auth/password/change', {
@@ -283,6 +321,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       socialLogin,
       linkIdentity,
       unlinkIdentity,
+      updateProfile,
+      uploadAvatar,
+      removeAvatar,
       changePassword,
       deleteAccount,
       api,
@@ -297,6 +338,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       socialLogin,
       linkIdentity,
       unlinkIdentity,
+      updateProfile,
+      uploadAvatar,
+      removeAvatar,
       changePassword,
       deleteAccount,
       api,

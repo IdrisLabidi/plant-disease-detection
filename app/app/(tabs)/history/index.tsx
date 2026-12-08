@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
 import { getClassDisplayName } from '@/content/classNames';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ThemedText as Text, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
@@ -34,7 +35,7 @@ export default function HistoryScreen() {
       alignSelf: 'center',
       backgroundColor: theme.colors.background,
     },
-    title: { fontSize: theme.typography.display, fontWeight: '700', marginBottom: theme.spacing.md },
+    header: { marginBottom: theme.spacing.lg },
     list: { gap: theme.spacing.sm, paddingBottom: theme.spacing.lg },
     card: {
       flexDirection: 'row',
@@ -109,9 +110,11 @@ export default function HistoryScreen() {
 
   return (
     <View style={styles.page}>
-      <Text accessibilityRole="header" style={styles.title}>
-        History
-      </Text>
+      <ScreenHeader
+        eyebrow="Your activity"
+        title="History"
+        style={styles.header}
+      />
       {loading ? <ActivityIndicator accessibilityLabel="Loading scan history" /> : null}
       {error ? (
         <Text accessibilityLiveRegion="polite" style={styles.error}>

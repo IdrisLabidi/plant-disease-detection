@@ -26,7 +26,9 @@ export default function HistoryResultScreen() {
         >
           <FontAwesomeIcon icon={faArrowLeft} />
         </Pressable>
-        <Text accessibilityRole="header" style={styles.title}>Scan details</Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          Scan details
+        </Text>
       </View>
       <ScanResultScreen isHistory={true}/>
     </View>

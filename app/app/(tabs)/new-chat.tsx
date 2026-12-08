@@ -16,6 +16,7 @@ import { ChatEmptyState } from '@/chat/ChatEmptyState';
 import { MessageBubble } from '@/chat/MessageBubble';
 import { PLANT_FILTER_OPTIONS } from '@/chat/schemas';
 import { useChatSession } from '@/chat/useChatSession';
+import { ScreenHeader } from '@/components/ScreenHeader';
 import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 export default function NewChat() {
@@ -53,7 +54,7 @@ export default function NewChat() {
       },
       headerRow: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'space-between',
         gap: current.spacing.md,
       },
@@ -61,17 +62,8 @@ export default function NewChat() {
         flex: 1,
         minWidth: 0,
       },
-      title: {
-        fontSize: theme.typography.display, 
-        fontWeight: '700', 
-        color: theme.colors.text
-      },
-      subtitle: {
-        color: current.colors.mutedText,
-        marginTop: 4,
-        fontSize: 13,
-      },
       newChatButton: {
+        marginTop: 18,
         minHeight: 40,
         paddingHorizontal: 14,
         borderRadius: 12,
@@ -174,11 +166,11 @@ export default function NewChat() {
     >
       <View style={styles.page}>
         <View style={styles.headerRow}>
-          <View style={styles.headerCopy}>
-            <Text accessibilityRole="header" style={styles.title}>
-              Agronomy Chat
-            </Text>
-          </View>
+          <ScreenHeader
+            eyebrow="FoliaScan assistant"
+            title="Agronomy Chat"
+            style={styles.headerCopy}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="New chat"

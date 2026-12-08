@@ -1,6 +1,6 @@
+import json
 import re
 from http.cookies import SimpleCookie
-import json
 
 from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
@@ -31,6 +31,56 @@ def test_register_login_and_generic_login_error():
         )
         assert wrong_password.status_code == unknown_email.status_code == 401
         assert wrong_password.json() == unknown_email.json()
+
+
+def test_profile_update_and_avatar_lifecycle(tmp_path):
+    import base64
+    from io import BytesIO
+
+    from PIL import Image
+
+    from app.storage import LocalScanStorage
+
+    with TestClient(app) as client:
+        app.state.storage = LocalScanStorage(str(tmp_path))
+        registered = client.post(
+            "/auth/register",
+            json={"email": "profile@example.com", "password": "StrongPassword!42"},
+        )
+        token = registered.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        updated = client.patch("/me", json={"display_name": "Leaf Keeper"}, headers=headers)
+        assert updated.status_code == 200
+        assert updated.json()["display_name"] == "Leaf Keeper"
+        assert updated.json()["avatar_url"] is None
+        assert updated.json()["has_password"] is True
+
+        image = BytesIO()
+        Image.new("RGB", (8, 8), "green").save(image, format="JPEG")
+        invalid_image = client.post(
+            "/me/avatar",
+            json={"image_base64": "not-base64"},
+            headers=headers,
+        )
+        assert invalid_image.status_code == 400
+
+        uploaded = client.post(
+            "/me/avatar",
+            json={"image_base64": base64.b64encode(image.getvalue()).decode()},
+            headers=headers,
+        )
+        assert uploaded.status_code == 200
+        assert uploaded.json()["avatar_url"].startswith("/me/avatar?v=")
+        avatar_response = client.get("/me/avatar", headers=headers)
+        assert avatar_response.status_code == 200, avatar_response.text
+        assert avatar_response.headers["content-type"] == "image/jpeg"
+        assert client.get("/me/avatar").status_code == 401
+
+        removed = client.delete("/me/avatar", headers=headers)
+        assert removed.status_code == 200
+        assert removed.json()["avatar_url"] is None
+        assert client.get("/me/avatar", headers=headers).status_code == 404
 
 
 def test_refresh_rotation_and_reuse_revokes_family():
