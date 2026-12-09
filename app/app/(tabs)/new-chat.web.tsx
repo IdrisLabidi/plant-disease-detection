@@ -1,5 +1,6 @@
 import { faLeaf, faPlus, faTriangleExclamation } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -14,6 +15,11 @@ import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 export default function NewChat() {
   const { api } = useAuth();
   const theme = useTheme();
+  const routeParams = useLocalSearchParams<{
+    prompt?: string;
+    plantFilter?: string;
+    scanId?: string;
+  }>();
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const {
     messages,
@@ -27,6 +33,20 @@ export default function NewChat() {
     stopGenerating,
     resetChat,
   } = useChatSession(api);
+
+  useEffect(() => {
+    if (!routeParams.prompt || !routeParams.scanId) return;
+    resetChat();
+    setInput(routeParams.prompt);
+    setPlantFilter(routeParams.plantFilter || null);
+  }, [
+    resetChat,
+    routeParams.plantFilter,
+    routeParams.prompt,
+    routeParams.scanId,
+    setInput,
+    setPlantFilter,
+  ]);
 
   const styles = useThemeStyles((current) =>
     StyleSheet.create({

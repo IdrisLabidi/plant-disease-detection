@@ -3,6 +3,7 @@ import { useCallback, useState, useEffect, useMemo } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
 
+import { getScanChatContext } from '@/chat/scanChatContext';
 import { getAdvice } from '@/content/advice';
 import { AdviceSection } from '@/components/AdviceSection';
 import { getClassDisplayName } from '@/content/classNames';
@@ -57,6 +58,8 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
     button: { minHeight: 48, borderRadius: theme.radius.sm, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, alignItems: 'center', justifyContent: 'center' },
     primary: { minHeight: 48, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primary, alignItems: 'center', justifyContent: 'center' },
     primaryText: { color: theme.colors.onPrimary, fontWeight: '700' },
+    chatButton: { alignSelf: 'flex-start', minHeight: 40, paddingHorizontal: theme.spacing.md, borderRadius: theme.radius.pill, borderWidth: 1, borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+    chatButtonText: { color: theme.colors.primary, fontSize: 13, fontWeight: '700' },
   }));
   const serverResult = serverResultState?.id === params.id ? serverResultState.result : null;
   const localResult = useMemo(() => {
@@ -124,7 +127,9 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
     );
   }
 
-  const advice = getAdvice(result.top3[0]?.class_name ?? '', result.unsure);
+  const predictedClass = result.top3[0]?.class_name ?? result.top_class;
+  const advice = getAdvice(predictedClass, result.unsure);
+  const chatContext = getScanChatContext(predictedClass, result.unsure);
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <View style={styles.card}>
@@ -179,6 +184,22 @@ export default function ScanResultScreen(props : {isHistory?: boolean}) {
           </Pressable>
         ) : null}
         <AdviceSection advice={advice} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ask the agronomy assistant about this scan"
+          onPress={() =>
+            router.push({
+              pathname: '/(tabs)/new-chat',
+              params: {
+                ...chatContext,
+                scanId: result.id,
+              },
+            })
+          }
+          style={({ pressed }) => [styles.chatButton, pressed && { opacity: 0.75 }]}
+        >
+          <Text style={styles.chatButtonText}>Ask AI about this scan</Text>
+        </Pressable>
         <Text style={styles.meta}>
           Engine: {result.source} • Model: {formatModelLabel(result.model_name)} • Version: {result.model_version} • Latency: {result.latency_ms ?? 0} ms
         </Text>

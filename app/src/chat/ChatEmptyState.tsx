@@ -76,7 +76,7 @@ export function ChatEmptyState({
       </View>
       <Text style={styles.title}>Ask FloraScan Assistant</Text>
       <Text style={styles.copy}>
-        Answers are grounded in your ingested plant-disease reference documents with citations
+        Answers are grounded in our plant-disease reference documents with citations
         attached whenever sources match.
       </Text>
       <View style={styles.promptList}>
