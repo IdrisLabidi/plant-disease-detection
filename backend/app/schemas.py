@@ -5,6 +5,12 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
+def _validate_password(value: str) -> str:
+    if value.lower() in {"password123", "password1234", "1234567890", "qwertyuiop"}:
+        raise ValueError("password is too common")
+    return value
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -25,9 +31,16 @@ class RegisterRequest(BaseModel):
     @field_validator("password")
     @classmethod
     def password_not_common(cls, value: str) -> str:
-        if value.lower() in {"password123", "password1234", "1234567890", "qwertyuiop"}:
-            raise ValueError("password is too common")
-        return value
+        return _validate_password(value)
+
+
+class AdminPasswordResetRequest(BaseModel):
+    password: str = Field(min_length=10)
+
+    @field_validator("password")
+    @classmethod
+    def password_not_common(cls, value: str) -> str:
+        return _validate_password(value)
 
 
 class LoginRequest(BaseModel):

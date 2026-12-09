@@ -91,6 +91,27 @@ The API is available at `http://127.0.0.1:8000`. In development, interactive
 API documentation is available at `http://127.0.0.1:8000/docs`; the health
 endpoint is `http://127.0.0.1:8000/health`.
 
+## Administrator panel
+
+Apply database migrations before using the administrator panel:
+
+```bash
+alembic upgrade head
+```
+
+Register a password-based account through the app first, then grant it
+administrator access from the backend directory:
+
+```bash
+python -m app.admin_cli promote admin@example.com
+```
+
+Sign in at `http://127.0.0.1:8000/admin/`. The panel provides application
+statistics, user creation/deactivation/password reset and role management, plus
+PDF ingestion into the configured Qdrant collection. Deactivation retains scan
+history and revokes refresh tokens. Uploaded PDFs use `MAX_UPLOAD_MB`,
+`RAG_QDRANT_URL`, `RAG_QDRANT_COLLECTION`, and `RAG_EMBEDDING_MODEL`.
+
 The backend reads `.env` from this directory (or the repository root). Values
 in the shell environment take precedence. `MODELS_DIR` and `STORAGE_DIR` in
 `.env.example` are relative paths; the default model path points to

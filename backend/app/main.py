@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import get_settings
 from .ml.registry import ModelRegistry
-from .routers import auth, chat, health, me, models, oauth, scans
+from .routers import admin, auth, chat, health, me, models, oauth, scans
 from .services.rag_chat import RagChatService
 from .storage import CloudinaryScanStorage, LocalScanStorage
 
@@ -82,3 +82,4 @@ app.include_router(me.router)
 app.include_router(oauth.router)
 app.include_router(scans.router)
 app.include_router(models.router)
+app.include_router(admin.router)

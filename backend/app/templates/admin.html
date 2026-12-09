@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>FloraScan administration</title>
+    <style>
+      :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color: #17352b; background: #f3f6f1; }
+      * { box-sizing: border-box; }
+      body { margin: 0; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px max(24px, calc((100% - 1180px) / 2)); background: #143f30; color: white; }
+      header h1 { margin: 0; font-size: 1.2rem; }
+      header p { margin: 4px 0 0; color: #c5dbce; font-size: .9rem; }
+      main { width: min(1180px, calc(100% - 40px)); margin: 32px auto 64px; }
+      nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+      nav a { padding: 9px 14px; border: 1px solid #dbe5dc; border-radius: 999px; color: #176b4a; background: white; text-decoration: none; font-weight: 650; }
+      section { margin-top: 24px; padding: 24px; border: 1px solid #dfe8df; border-radius: 16px; background: white; }
+      section h2 { margin: 0 0 18px; font-size: 1.2rem; }
+      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+      .stat { padding: 20px; border-radius: 14px; background: #edf5ef; }
+      .stat span { display: block; color: #61736a; font-size: .9rem; }
+      .stat strong { display: block; margin-top: 8px; font-size: 1.8rem; }
+      .message { margin: 0 0 20px; padding: 13px 16px; border-radius: 10px; color: #17553d; background: #e6f4e9; }
+      .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
+      label { display: block; margin: 12px 0 6px; font-size: .88rem; font-weight: 650; }
+      input[type="text"], input[type="email"], input[type="password"], input[type="file"] { width: 100%; padding: 10px; border: 1px solid #ccd9cf; border-radius: 8px; font: inherit; background: white; }
+      input[type="checkbox"] { margin-right: 7px; accent-color: #176b4a; }
+      button { padding: 9px 12px; border: 0; border-radius: 8px; color: white; background: #176b4a; font: inherit; font-weight: 650; cursor: pointer; }
+      button.danger { background: #a13d34; }
+      button.secondary { color: #176b4a; background: #e8f1ea; }
+      .inline { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+      .inline label { flex: 1 1 150px; margin-top: 6px; }
+      .inline button { margin-bottom: 1px; }
+      .muted { color: #61736a; }
+      .table-wrap { overflow-x: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 720px; }
+      th, td { padding: 12px 10px; border-bottom: 1px solid #edf1ed; text-align: left; vertical-align: middle; }
+      th { color: #61736a; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+      td small { display: block; margin-top: 3px; color: #61736a; }
+      .actions { display: grid; gap: 8px; min-width: 270px; }
+      .logout { border: 1px solid #98b3a4; background: transparent; }
+      .collection { padding: 12px 14px; border-radius: 9px; background: #f3f6f1; }
+      .upload-progress { display: flex; align-items: center; gap: 10px; margin: 14px 0 0; color: #176b4a; font-weight: 650; }
+      .upload-progress[hidden] { display: none; }
+      .spinner { width: 18px; height: 18px; flex: 0 0 18px; border: 3px solid #cfe2d4; border-top-color: #176b4a; border-radius: 50%; animation: spin .8s linear infinite; }
+      button:disabled { opacity: .65; cursor: wait; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2s; } }
+      @media (max-width: 600px) { header { align-items: start; padding: 18px 20px; } main { width: calc(100% - 24px); margin-top: 18px; } section { padding: 18px; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>FloraScan Admin</h1>
+        <p>Signed in as {{ admin.email }}</p>
+      </div>
+      <form method="post" action="/admin/logout">
+        <button class="logout" type="submit">Sign out</button>
+      </form>
+    </header>
+    <main>
+      <nav aria-label="Administration sections">
+        <a href="#dashboard">Dashboard</a>
+        <a href="#users">Users</a>
+        <a href="#rag">RAG documents</a>
+      </nav>
+      {% if message %}<p class="message" role="status">{{ message }}</p>{% endif %}
+
+      <section id="dashboard">
+        <h2>Application dashboard</h2>
+        <div class="stats">
+          <div class="stat"><span>Active users</span><strong>{{ stats.users }}</strong></div>
+          <div class="stat"><span>Verified accounts</span><strong>{{ stats.verified }}</strong></div>
+          <div class="stat"><span>Administrators</span><strong>{{ stats.admins }}</strong></div>
+          <div class="stat"><span>Plant scans</span><strong>{{ stats.scans }}</strong></div>
+        </div>
+      </section>
+
+      <section id="users">
+        <h2>User administration</h2>
+        <form method="post" action="/admin/users/create">
+          <div class="grid">
+            <label>Email
+              <input name="email" type="email" autocomplete="off" required>
+            </label>
+            <label>Display name
+              <input name="display_name" type="text" maxlength="120">
+            </label>
+            <label>Temporary password
+              <input name="password" type="password" minlength="10" autocomplete="new-password" required>
+            </label>
+          </div>
+          <p><label><input name="is_admin" type="checkbox" value="true">Create as administrator</label></p>
+          <button type="submit">Add user</button>
+        </form>
+        <p class="muted">Showing the 100 most recently created active accounts. Deleting an account disables it and retains scan history.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>User</th><th>Created</th><th>Status</th><th>Administrator</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for user in users %}
+              <tr>
+                <td>{{ user.display_name or "—" }}<small>{{ user.email or "No email" }}</small></td>
+                <td>{{ user.created_at.strftime("%Y-%m-%d") }}</td>
+                <td>{{ "Verified" if user.email_verified else "Unverified" }}</td>
+                <td>{{ "Yes" if user.is_admin else "No" }}</td>
+                <td>
+                  <div class="actions">
+                    <form class="inline" method="post" action="/admin/users/{{ user.id }}/password">
+                      <label>New password
+                        <input name="password" type="password" minlength="10" autocomplete="new-password" required>
+                      </label>
+                      <button class="secondary" type="submit">Reset</button>
+                    </form>
+                    {% if user.id != admin.id %}
+                    <form class="inline" method="post" action="/admin/users/{{ user.id }}/role">
+                      <label><input name="is_admin" type="checkbox" value="true" {% if user.is_admin %}checked{% endif %}>Administrator</label>
+                      <button class="secondary" type="submit">Save role</button>
+                    </form>
+                    <form method="post" action="/admin/users/{{ user.id }}/delete" onsubmit="return confirm('Disable this account? Scan history will be retained.')">
+                      <button class="danger" type="submit">Delete user</button>
+                    </form>
+                    {% else %}<small>Your account cannot be modified here.</small>{% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% else %}
+              <tr><td colspan="5">No active user accounts.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="rag">
+        <h2>RAG document administration</h2>
+        <p class="collection">Qdrant collection: <strong>{{ collection }}</strong><br>Embedding model: <strong>{{ embedding_model }}</strong></p>
+        <p class="muted">Upload a PDF to extract and index its content in the configured Qdrant collection. Maximum file size: {{ max_upload_mb }} MB.</p>
+        <form id="rag-upload-form" method="post" action="/admin/rag/documents" enctype="multipart/form-data">
+          <label for="document">PDF document</label>
+          <input id="document" name="document" type="file" accept="application/pdf,.pdf" required>
+          <p><button id="rag-upload-button" type="submit">Add document to Qdrant</button></p>
+          <p id="rag-upload-progress" class="upload-progress" role="status" aria-live="polite" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <span>Uploading and indexing the document. This may take a few minutes; keep this page open.</span>
+          </p>
+        </form>
+      </section>
+    </main>
+    <script>
+      const uploadForm = document.getElementById("rag-upload-form");
+      uploadForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (uploadForm.dataset.submitting === "true") return;
+        uploadForm.dataset.submitting = "true";
+        uploadForm.setAttribute("aria-busy", "true");
+        document.getElementById("rag-upload-button").disabled = true;
+        document.getElementById("rag-upload-progress").hidden = false;
+        requestAnimationFrame(() => uploadForm.submit());
+      });
+    </script>
+  </body>
+</html>
