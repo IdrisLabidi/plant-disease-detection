@@ -15,9 +15,14 @@ export default function RegisterScreen() {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const submit = async () => {
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -38,7 +43,8 @@ export default function RegisterScreen() {
           <ThemedText style={styles.webSubtitle}>Start identifying plant health issues with FloraScan.</ThemedText>
           <TextInput accessibilityLabel="Display name" autoComplete="name" onChangeText={setDisplayName} placeholder="Display name (optional)" placeholderTextColor={colors.mutedText} style={styles.webInput} value={displayName} />
           <TextInput accessibilityLabel="Email" autoComplete="email" autoCapitalize="none" keyboardType="email-address" onChangeText={setEmail} placeholder="Email address" placeholderTextColor={colors.mutedText} style={styles.webInput} value={email} />
-          <TextInput accessibilityLabel="Password" autoComplete="new-password" onChangeText={setPassword} onSubmitEditing={() => void submit()} placeholder="Password (10+ characters)" placeholderTextColor={colors.mutedText} secureTextEntry style={styles.webInput} value={password} />
+          <TextInput accessibilityLabel="Password" autoComplete="new-password" onChangeText={setPassword} placeholder="Password (10+ characters)" placeholderTextColor={colors.mutedText} secureTextEntry style={styles.webInput} value={password} />
+          <TextInput accessibilityLabel="Confirm password" autoComplete="new-password" onChangeText={setConfirmPassword} onSubmitEditing={() => void submit()} placeholder="Confirm password" placeholderTextColor={colors.mutedText} secureTextEntry style={styles.webInput} value={confirmPassword} />
           {error ? <ThemedText accessibilityLiveRegion="polite" style={styles.error}>{error}</ThemedText> : null}
           <Pressable accessibilityRole="button" disabled={loading} onPress={() => void submit()} style={styles.webButton}>
             {loading ? <ActivityIndicator color={colors.onPrimary} /> : <ThemedText style={styles.webButtonText}>Create account</ThemedText>}

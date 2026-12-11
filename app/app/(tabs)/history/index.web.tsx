@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { faCircleExclamation, faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { Link, useRouter } from 'expo-router';
+import { faCircleExclamation, faLeaf, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
@@ -96,6 +96,15 @@ export default function HistoryScreen() {
       },
       emptyTitle: { fontWeight: '800', fontSize: 17 },
       emptyCopy: { color: theme.colors.mutedText, textAlign: 'center' },
+      emptyLink: {
+        minHeight: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.lg,
+        borderRadius: 12,
+        backgroundColor: theme.colors.primary,
+      },
+      emptyLinkText: { color: theme.colors.onPrimary, fontWeight: '700' },
     }),
   );
 
@@ -169,6 +178,11 @@ export default function HistoryScreen() {
           <Text style={styles.emptyCopy}>
             When you analyze a leaf, the result will appear here.
           </Text>
+          <Link href="/(tabs)/scan" asChild>
+            <Pressable accessibilityRole="link" style={styles.emptyLink}>
+              <Text style={styles.emptyLinkText}>Go to scan</Text>
+            </Pressable>
+          </Link>
         </View>
       ) : null}
       <FlatList

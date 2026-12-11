@@ -4,6 +4,7 @@ import {
   faGear,
   faLeaf,
   faRobot,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
 import { Link, Redirect, Slot, usePathname, useRouter } from 'expo-router';
@@ -16,6 +17,7 @@ const NAV_ITEMS = [
   { label: 'Overview', href: '/(tabs)' as const, icon: faLeaf },
   { label: 'Chat', href: '/(tabs)/new-chat' as const, icon: faRobot },
   { label: 'History', href: '/(tabs)/history' as const, icon: faClockRotateLeft },
+  { label: 'Profile', href: '/(tabs)/profile' as const, icon: faUser },
   { label: 'Settings', href: '/(tabs)/settings' as const, icon: faGear },
 ];
 

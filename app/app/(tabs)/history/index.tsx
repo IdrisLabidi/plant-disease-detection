@@ -1,6 +1,6 @@
-import { useRouter } from 'expo-router';
-import { faTrashCan } from '@fortawesome/free-solid-svg-icons';
+import { faLeaf, faTrashCan } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-native-fontawesome';
+import { Link, useRouter } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Image, Pressable, StyleSheet, View } from 'react-native';
 import { z } from 'zod';
@@ -9,7 +9,7 @@ import { useAuth } from '@/auth/AuthProvider';
 import { historyItemSchema } from '@/inference/schemas';
 import { getClassDisplayName } from '@/content/classNames';
 import { ScreenHeader } from '@/components/ScreenHeader';
-import { ThemedText as Text, useThemeStyles } from '@/theme';
+import { ThemedText as Text, useTheme, useThemeStyles } from '@/theme';
 
 const historySchema = z.object({
   items: z.array(historyItemSchema),
@@ -21,6 +21,7 @@ type HistoryItem = z.infer<typeof historyItemSchema>;
 export default function HistoryScreen() {
   const { api } = useAuth();
   const router = useRouter();
+  const theme = useTheme();
   const [items, setItems] = useState<HistoryItem[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -66,6 +67,26 @@ export default function HistoryScreen() {
     },
     deleteText: { color: theme.colors.danger, fontWeight: '700' },
     error: { color: theme.colors.danger, marginBottom: theme.spacing.sm },
+    empty: {
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+      padding: theme.spacing.lg,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      borderColor: theme.colors.subtleBorder,
+      backgroundColor: theme.colors.surface,
+    },
+    emptyTitle: { fontWeight: '800', fontSize: theme.typography.heading },
+    emptyCopy: { color: theme.colors.mutedText, textAlign: 'center' },
+    scanLink: {
+      minHeight: 44,
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: theme.spacing.lg,
+      borderRadius: theme.radius.sm,
+      backgroundColor: theme.colors.primary,
+    },
+    scanLinkText: { color: theme.colors.onPrimary, fontWeight: '700' },
   }));
 
   const load = useCallback(
@@ -122,7 +143,16 @@ export default function HistoryScreen() {
         </Text>
       ) : null}
       {!loading && !error && items.length === 0 ? (
-        <Text>No scans yet. Start by scanning a leaf.</Text>
+        <View style={styles.empty}>
+          <FontAwesomeIcon icon={faLeaf} size={24} color={theme.colors.primary} />
+          <Text style={styles.emptyTitle}>No scans yet</Text>
+          <Text style={styles.emptyCopy}>Scan a leaf to see its results here.</Text>
+          <Link href="/(tabs)/scan" asChild>
+            <Pressable accessibilityRole="link" style={styles.scanLink}>
+              <Text style={styles.scanLinkText}>Go to scan</Text>
+            </Pressable>
+          </Link>
+        </View>
       ) : null}
       <FlatList
         contentContainerStyle={styles.list}
